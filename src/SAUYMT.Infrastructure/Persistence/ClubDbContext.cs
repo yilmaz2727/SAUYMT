@@ -11,11 +11,34 @@ using SAUYMT.Domain.Sponsorship;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 using SAUYMT.Infrastructure.Authorization;
+using SAUYMT.Application.Competitions;
+using SAUYMT.Application.Media;
+using SAUYMT.Domain.Competitions;
+using SAUYMT.Domain.Media;
 
 namespace SAUYMT.Infrastructure.Persistence;
 
-public sealed class ClubDbContext(DbContextOptions<ClubDbContext> options, IUserContext? actor = null,IOptions<BoardOptions>? boardOptions=null) : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options), IClubDbContext
+public sealed class ClubDbContext(DbContextOptions<ClubDbContext> options, IUserContext? actor = null,IOptions<BoardOptions>? boardOptions=null) : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options), IClubDbContext,ICompetitionDbContext,IMediaDbContext
 {
+    public DbSet<Competition> Competitions => Set<Competition>();
+    public DbSet<CompetitionCategory> CompetitionCategories => Set<CompetitionCategory>();
+    public DbSet<CompetitionEvaluation> CompetitionEvaluations => Set<CompetitionEvaluation>();
+    public DbSet<CompetitionStage> CompetitionStages => Set<CompetitionStage>();
+    public DbSet<CompetitionTeam> CompetitionTeams => Set<CompetitionTeam>();
+    public DbSet<CompetitionTeamMember> CompetitionTeamMembers => Set<CompetitionTeamMember>();
+    public DbSet<CompetitionTeamOpening> CompetitionTeamOpenings => Set<CompetitionTeamOpening>();
+    public DbSet<CompetitionTeamApplication> CompetitionTeamApplications => Set<CompetitionTeamApplication>();
+    public DbSet<CompetitionTeamRegistration> CompetitionTeamRegistrations => Set<CompetitionTeamRegistration>();
+    public DbSet<CompetitionTeamStageResult> CompetitionTeamStageResults => Set<CompetitionTeamStageResult>();
+    public DbSet<CompetitionChecklistItem> CompetitionChecklistItems => Set<CompetitionChecklistItem>();
+    public DbSet<MediaRequest> MediaRequests => Set<MediaRequest>();
+    public DbSet<MediaRequestAssignment> MediaRequestAssignments => Set<MediaRequestAssignment>();
+    public DbSet<MediaContentVersion> MediaContentVersions => Set<MediaContentVersion>();
+    public DbSet<MediaReview> MediaReviews => Set<MediaReview>();
+    public DbSet<MediaStatusHistory> MediaStatusHistories => Set<MediaStatusHistory>();
+    public DbSet<MediaPublishingPlan> MediaPublishingPlans => Set<MediaPublishingPlan>();
+    public DbSet<MediaAlbum> MediaAlbums => Set<MediaAlbum>();
+    public DbSet<MediaAlbumItem> MediaAlbumItems => Set<MediaAlbumItem>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyContact> CompanyContacts => Set<CompanyContact>();
     public DbSet<CompanyAssignment> CompanyAssignments => Set<CompanyAssignment>();
@@ -58,6 +81,25 @@ public sealed class ClubDbContext(DbContextOptions<ClubDbContext> options, IUser
     {
         base.OnModelCreating(b);
         SponsorshipMapping.Configure(b);
+        CompetitionMapping.Configure(b);
+        MediaMapping.Configure(b);
+        b.Entity<SponsorshipRequest>().HasOne(x=>x.CompetitionTeam).WithMany().HasForeignKey(x=>new{x.CompetitionTeamId,x.SourceCommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<SponsorshipRequest>().HasIndex(x=>new{x.CompetitionTeamId,x.OperationKey}).IsUnique();
+        b.Entity<SponsorshipRequest>().ToTable(t=>t.HasCheckConstraint("CK_SponsorRequest_OneSource","num_nonnulls(\"EventId\",\"CompetitionTeamId\") = 1"));
+        b.Entity<Committee>().HasIndex(x=>x.IsCompetition).IsUnique().HasFilter("\"IsCompetition\" = TRUE");
+        b.Entity<Committee>().HasIndex(x=>x.IsMedia).IsUnique().HasFilter("\"IsMedia\" = TRUE");
+        b.Entity<EventChecklistItem>().HasIndex(x=>new{x.EventId,x.MediaKind}).IsUnique().HasFilter("\"MediaKind\" IS NOT NULL");
+        b.Entity<WorkItem>().HasOne(x=>x.Competition).WithMany().HasForeignKey(x=>new{x.CompetitionId,x.CommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<WorkItem>().HasOne(x=>x.CompetitionTeam).WithMany().HasForeignKey(x=>new{x.CompetitionTeamId,x.CommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<MediaRequest>().HasAlternateKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<WorkItem>().HasOne(x=>x.MediaRequest).WithMany().HasForeignKey(x=>new{x.MediaRequestId,x.CommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<WorkItem>().ToTable(t=>t.HasCheckConstraint("CK_Work_TypedOrigin","num_nonnulls(\"EventId\",\"CompetitionId\",\"CompetitionTeamId\",\"MediaRequestId\",\"SponsorshipRequestId\",\"SponsorshipOpportunityId\") <= 1"));
+        b.Entity<MediaRequest>().HasOne<Competition>().WithMany().HasForeignKey(x=>new{x.CompetitionId,x.SourceCommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<MediaRequest>().HasOne<CompetitionTeam>().WithMany().HasForeignKey(x=>new{x.CompetitionTeamId,x.SourceCommitteeId,x.TermId}).HasPrincipalKey(x=>new{x.Id,x.CommitteeId,x.TermId});
+        b.Entity<MediaContentVersion>().HasAlternateKey(x=>new{x.Id,x.MediaRequestId});
+        b.Entity<MediaRequest>().HasOne<MediaContentVersion>().WithMany().HasForeignKey(x=>new{x.ApprovedVersionId,x.Id}).HasPrincipalKey(x=>new{x.Id,x.MediaRequestId});
+        b.Entity<MediaPublishingPlan>().HasOne(x=>x.MediaContentVersion).WithMany().HasForeignKey(x=>new{x.MediaContentVersionId,x.MediaRequestId}).HasPrincipalKey(x=>new{x.Id,x.MediaRequestId});
+        b.Entity<Document>().ToTable(t=>t.HasCheckConstraint("CK_Document_OneParent","num_nonnulls(\"WorkItemId\",\"CompanyId\",\"SponsorshipRequestId\",\"SponsorshipOpportunityId\",\"SponsorshipAgreementId\",\"SponsorshipInteractionId\",\"SponsorshipDeliveryId\",\"SponsorObligationId\",\"CompetitionId\",\"CompetitionTeamId\",\"MediaRequestId\",\"MediaContentVersionId\",\"MediaAlbumItemId\") = 1"));
         b.Entity<ApplicationUser>().HasOne(x => x.Profile).WithOne().HasForeignKey<MemberProfile>(x => x.Id).OnDelete(DeleteBehavior.Restrict);
         b.Entity<MemberProfile>().Ignore(x => x.FullName);
         b.Entity<MemberProfile>().HasIndex(x => x.StudentNumber).IsUnique();

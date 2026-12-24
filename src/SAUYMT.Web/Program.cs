@@ -17,6 +17,9 @@ using SAUYMT.Infrastructure.Notifications;
 using SAUYMT.Infrastructure.Persistence;
 using SAUYMT.Web.Authorization;
 using SAUYMT.Web.Notifications;
+using SAUYMT.Application.Competitions;
+using SAUYMT.Application.Media;
+using SAUYMT.Application.Integration;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -26,6 +29,15 @@ builder.Services.AddScoped<IUserContext, HttpUserContext>();
 builder.Services.AddDbContext<ClubDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Set ConnectionStrings__Default (PostgreSQL).")));
 builder.Services.AddScoped<IClubDbContext>(sp => sp.GetRequiredService<ClubDbContext>());
+builder.Services.AddScoped<ICompetitionDbContext>(sp => sp.GetRequiredService<ClubDbContext>());
+builder.Services.AddScoped<IMediaDbContext>(sp => sp.GetRequiredService<ClubDbContext>());
+builder.Services.AddScoped<CompetitionAccess>();
+builder.Services.AddScoped<CompetitionOperations>();
+builder.Services.AddScoped<MediaAccess>();
+builder.Services.AddScoped<IPhase3SourceAccess,Phase3SourceAccess>();
+builder.Services.AddScoped<Phase3DocumentAccess>();
+builder.Services.AddScoped<Phase3WorkAccess>();
+builder.Services.Configure<FileUploadOptions>(builder.Configuration.GetSection("FileUploads"));
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
 {
     options.Password.RequiredLength = 12;
