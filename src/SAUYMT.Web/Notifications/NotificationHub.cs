@@ -26,7 +26,7 @@ public sealed class ReminderWorker(IServiceScopeFactory scopes, ILogger<Reminder
         {
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                try { using var scope = scopes.CreateScope(); await scope.ServiceProvider.GetRequiredService<ReminderProcessor>().RunAsync(stoppingToken);await scope.ServiceProvider.GetRequiredService<SponsorshipReminderProcessor>().RunAsync(stoppingToken); }
+                try { using var scope = scopes.CreateScope(); await scope.ServiceProvider.GetRequiredService<ReminderProcessor>().RunAsync(stoppingToken);await scope.ServiceProvider.GetRequiredService<SponsorshipReminderProcessor>().RunAsync(stoppingToken);await scope.ServiceProvider.GetRequiredService<SAUYMT.Application.Integration.Phase3ReminderProcessor>().RunAsync(stoppingToken); }
                 catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogError("Reminder processing failed; will retry on the next interval."); }
             }
         }
