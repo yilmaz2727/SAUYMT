@@ -16,11 +16,14 @@ namespace SAUYMT.Web.Controllers;
 
 public sealed class WorkController(ClubDbContext database, IClubAccess permissions, ClubOperations operations, Phase3WorkAccess workAccess) : OperationControllerBase(database, permissions)
 {
-    public async Task<IActionResult> Index(string? q, Guid? termId, bool mine = false, string mode = "list", int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? q, Guid? termId, bool mine = false, string mode = "list", int page = 1, CancellationToken ct = default,Guid? competitionId=null,Guid? competitionTeamId=null,Guid? mediaRequestId=null)
     {
         page = Math.Max(1, page);
         var query = access.VisibleWork().AsNoTracking().Include(x => x.Committee).Include(x => x.Assignments).ThenInclude(x => x.User).Where(x => !x.IsArchived);
         if (termId.HasValue) query = query.Where(x => x.TermId == termId);
+        if(competitionId.HasValue)query=query.Where(x=>x.CompetitionId==competitionId);
+        if(competitionTeamId.HasValue)query=query.Where(x=>x.CompetitionTeamId==competitionTeamId);
+        if(mediaRequestId.HasValue)query=query.Where(x=>x.MediaRequestId==mediaRequestId);
         if (mine) query = query.Where(x => x.Assignments.Any(a => a.UserId == access.UserId));
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(x => x.Title.ToLower().Contains(q.ToLower()));
         ViewBag.Mode = mode == "kanban" ? "kanban" : "list"; ViewBag.Mine = mine; ViewBag.TermId = termId;

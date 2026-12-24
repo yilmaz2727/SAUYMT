@@ -33,6 +33,7 @@ builder.Services.AddScoped<ICompetitionDbContext>(sp => sp.GetRequiredService<Cl
 builder.Services.AddScoped<IMediaDbContext>(sp => sp.GetRequiredService<ClubDbContext>());
 builder.Services.AddScoped<CompetitionAccess>();
 builder.Services.AddScoped<CompetitionOperations>();
+builder.Services.AddScoped<CompetitionQueries>();
 builder.Services.AddScoped<MediaAccess>();
 builder.Services.AddScoped<MediaOperations>();
 builder.Services.AddScoped<MediaQueries>();
