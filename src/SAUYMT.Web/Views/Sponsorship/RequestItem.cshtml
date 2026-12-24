@@ -1,0 +1,10 @@
+@model RequestItemInput
+@{ViewData["Title"]="İhtiyaç kalemi";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>İhtiyaç kalemi</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="RequestId" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="Kind" class="form-label"></label><select asp-for="Kind" asp-items="Html.GetEnumSelectList<SupportKind>()" class="form-select"></select><span asp-validation-for="Kind" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Target" class="form-label"></label><input asp-for="Target" type="text" inputmode="decimal" class="form-control"/><small class="text-muted">Ondalık ayırıcı virgül. Maddi destekte tutar, ayni destekte miktar girin.</small><span asp-validation-for="Target" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Unit" class="form-label"></label><input asp-for="Unit" class="form-control"/><span asp-validation-for="Unit" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Currency" class="form-label"></label><select asp-for="Currency" class="form-select"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option></select><span asp-validation-for="Currency" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

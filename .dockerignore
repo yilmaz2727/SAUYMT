@@ -1,0 +1,9 @@
+.local
+.git
+.env
+node_modules
+**/bin
+**/obj
+**/App_Data
+TestResults
+artifacts

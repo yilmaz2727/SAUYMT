@@ -1,0 +1,11 @@
+@model AgreementItemInput
+@{ViewData["Title"]="Anlaşmaya destek kalemi ekle";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>Anlaşmaya destek kalemi ekle</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="AgreementId" type="hidden"/><input asp-for="Version" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="Kind" class="form-label"></label><select asp-for="Kind" asp-items="Html.GetEnumSelectList<SupportKind>()" class="form-select"></select><span asp-validation-for="Kind" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Description" class="form-label"></label><input asp-for="Description" class="form-control"/><span asp-validation-for="Description" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Committed" class="form-label"></label><input asp-for="Committed" type="text" inputmode="decimal" class="form-control"/><small class="text-muted">Ondalık ayırıcı virgül. Maddi destekte tutar, ayni destekte miktar girin.</small><span asp-validation-for="Committed" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Unit" class="form-label"></label><input asp-for="Unit" class="form-control"/><span asp-validation-for="Unit" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Currency" class="form-label"></label><select asp-for="Currency" class="form-select"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option></select><span asp-validation-for="Currency" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="ExpectedAt" class="form-label"></label><input asp-for="ExpectedAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"/><span asp-validation-for="ExpectedAt" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

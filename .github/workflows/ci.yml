@@ -1,0 +1,45 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: sauymt
+          POSTGRES_PASSWORD: ci-only-isolated-password
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sauymt -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      SAUYMT_TEST_CONNECTION: Host=localhost;Port=5432;Database=postgres;Username=sauymt;Password=ci-only-isolated-password
+      POSTGRES_PASSWORD: ci-only-isolated-password
+      BOOTSTRAP_EMAIL: ci@example.test
+      BOOTSTRAP_PASSWORD: Ci-Only-Setup!12345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run vendor
+      - run: dotnet restore SAUYMT.sln
+      - run: dotnet build SAUYMT.sln --no-restore --configuration Release
+      - run: dotnet test SAUYMT.sln --no-build --configuration Release --logger trx
+      - run: docker compose config --quiet
+      - run: docker build -t sauymt:ci .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/TestResults/*.trx'

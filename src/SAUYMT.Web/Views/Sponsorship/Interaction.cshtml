@@ -1,0 +1,13 @@
+@model InteractionInput
+@{ViewData["Title"]="İletişim geçmişi ekle";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>İletişim geçmişi ekle</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="OpportunityId" type="hidden"/><input asp-for="Version" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="ContactId" class="form-label"></label><select asp-for="ContactId" asp-items="ViewBag.Contacts" class="form-select" ><option value="">Seçilmedi</option></select><span asp-validation-for="ContactId" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Method" class="form-label"></label><select asp-for="Method" asp-items="Html.GetEnumSelectList<ContactMethod>()" class="form-select"></select><span asp-validation-for="Method" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="OccurredAt" class="form-label"></label><input asp-for="OccurredAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"/><span asp-validation-for="OccurredAt" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Summary" class="form-label"></label><textarea asp-for="Summary" class="form-control" rows="3"></textarea><span asp-validation-for="Summary" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Response" class="form-label"></label><textarea asp-for="Response" class="form-control" rows="3"></textarea><span asp-validation-for="Response" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Decisions" class="form-label"></label><textarea asp-for="Decisions" class="form-control" rows="3"></textarea><span asp-validation-for="Decisions" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="NextAction" class="form-label"></label><textarea asp-for="NextAction" class="form-control" rows="3"></textarea><span asp-validation-for="NextAction" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="NextContactAt" class="form-label"></label><input asp-for="NextContactAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"/><span asp-validation-for="NextContactAt" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

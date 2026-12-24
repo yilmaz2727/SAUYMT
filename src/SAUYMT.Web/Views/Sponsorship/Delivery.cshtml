@@ -1,0 +1,8 @@
+@model DeliveryInput
+@{ViewData["Title"]="Gerçek teslim kaydı";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>Gerçek teslim kaydı</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="ItemId" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="OperationKey" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="Value" class="form-label"></label><input asp-for="Value" type="text" inputmode="decimal" class="form-control"/><small class="text-muted">Ondalık ayırıcı virgül. Maddi destekte tutar, ayni destekte miktar girin.</small><span asp-validation-for="Value" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="DeliveredAt" class="form-label"></label><input asp-for="DeliveredAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"/><span asp-validation-for="DeliveredAt" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="3"></textarea><span asp-validation-for="Notes" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

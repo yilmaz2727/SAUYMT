@@ -1,0 +1,15 @@
+@model ContactInput
+@{ViewData["Title"]="Firma yetkilisi";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>Firma yetkilisi</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="CompanyId" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control"/><span asp-validation-for="Name" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Department" class="form-label"></label><input asp-for="Department" class="form-control"/><span asp-validation-for="Department" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Position" class="form-label"></label><input asp-for="Position" class="form-control"/><span asp-validation-for="Position" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control"/><span asp-validation-for="Email" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control"/><span asp-validation-for="Phone" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="LinkedIn" class="form-label"></label><input asp-for="LinkedIn" class="form-control"/><span asp-validation-for="LinkedIn" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="PreferredMethod" class="form-label"></label><select asp-for="PreferredMethod" asp-items="Html.GetEnumSelectList<ContactMethod>()" class="form-select"></select><span asp-validation-for="PreferredMethod" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="IsPrimary" class="form-label"></label><input asp-for="IsPrimary" class="form-check-input"/><span asp-validation-for="IsPrimary" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="IsActive" class="form-label"></label><input asp-for="IsActive" class="form-check-input"/><span asp-validation-for="IsActive" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="3"></textarea><span asp-validation-for="Notes" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

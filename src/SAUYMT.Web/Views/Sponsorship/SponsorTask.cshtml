@@ -1,0 +1,11 @@
+@model SponsorTaskInput
+@{ViewData["Title"]="Görev / sponsor yükümlülüğü oluştur";}
+<div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>Görev / sponsor yükümlülüğü oluştur</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="RequestId" type="hidden"/><input asp-for="OpportunityId" type="hidden"/><input asp-for="AgreementId" type="hidden"/><input asp-for="OperationKey" type="hidden"/><div class="row g-4">
+<div class="col-md-6"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control"/><span asp-validation-for="Title" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="CommitteeId" class="form-label"></label><select asp-for="CommitteeId" asp-items="ViewBag.Committees" class="form-select" ><option value="">Seçin</option></select><span asp-validation-for="CommitteeId" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="UserId" class="form-label"></label><select asp-for="UserId" asp-items="ViewBag.Members" class="form-select" ><option value="">Seçin</option></select><span asp-validation-for="UserId" class="text-danger small"></span></div>
+<div class="col-md-6"><label asp-for="DueAt" class="form-label"></label><input asp-for="DueAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"/><span asp-validation-for="DueAt" class="text-danger small"></span></div>
+<div class="col-12"><label asp-for="Evidence" class="form-label"></label><textarea asp-for="Evidence" class="form-control" rows="3"></textarea><span asp-validation-for="Evidence" class="text-danger small"></span></div>
+</div><div class="form-actions"><button class="btn btn-primary" type="submit">Kaydet</button></div></form>

@@ -1,0 +1,82 @@
+@inject SAUYMT.Application.Abstractions.IClubAccess Access
+@inject SponsorshipAccess SponsorAccess
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    var today = ClubTime.Local(DateTimeOffset.UtcNow);
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SAÜ YMT</title>
+    <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+</head>
+<body class="@(loggedIn ? "app-body" : "auth-body")">
+@if (loggedIn)
+{
+    <a href="#main" class="skip-link">İçeriğe geç</a>
+    <aside class="sidebar" id="sidebar" aria-label="Ana menü">
+        <button class="icon-button sidebar-close" id="menu-close" type="button" aria-label="Menüyü kapat"><i class="bi bi-x-lg"></i></button>
+        <a class="brand" href="/"><span class="brand-mark">y<span>m</span>t<span class="brand-dot">.</span></span><span class="brand-copy">SAKARYA ÜNİVERSİTESİ<small>Yazılım Mühendisliği Topluluğu</small></span></a>
+        <div class="workspace-label"><span class="workspace-icon"><i class="bi bi-grid-1x2-fill"></i></span><div>Kulüp Çalışma Alanı<small>Birlikte daha fazlası.</small></div><i class="bi bi-chevron-expand ms-auto"></i></div>
+        <div class="nav-label">ÇALIŞMA ALANI</div>
+        <nav>
+            <a class="nav-item @(controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/"><i class="bi bi-grid"></i>Ana Sayfa</a>
+            <a class="nav-item" asp-controller="Home" asp-action="Calendar"><i class="bi bi-calendar3"></i>Ortak Takvim</a>
+            <a class="nav-item @(controller == "Work" ? "active" : "")" asp-controller="Work" asp-action="Index" asp-route-mine="true"><i class="bi bi-check2-square"></i>Görevlerim</a>
+            <a class="nav-item @(controller == "Committees" ? "active" : "")" asp-controller="Committees" asp-action="Index"><i class="bi bi-people"></i>Komiteler</a>
+            <div class="nav-label">OPERASYON</div>
+            <a class="nav-item @(controller == "Events" ? "active" : "")" asp-controller="Events" asp-action="Index"><i class="bi bi-ticket-perforated"></i>Etkinlik Yönetimi</a>
+            <a class="nav-item" asp-controller="Work" asp-action="Index"><i class="bi bi-kanban"></i>Tüm Görevler</a>
+            <a class="nav-item @(controller == "Notifications" ? "active" : "")" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i>Bildirim Merkezi</a>
+            @if(await SponsorAccess.HasAreaAsync())
+            {
+                <div class="nav-label">SPONSORLUK</div>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Index"><i class="bi bi-speedometer2"></i>Genel Bakış</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Companies"><i class="bi bi-buildings"></i>Firmalar</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Requests"><i class="bi bi-inbox"></i>Sponsorluk Talepleri</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Opportunities"><i class="bi bi-chat-dots"></i>Görüşmeler</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Opportunities" asp-route-mode="kanban"><i class="bi bi-kanban"></i>Kanban Panosu</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Agreements"><i class="bi bi-file-earmark-check"></i>Anlaşmalar</a>
+                <a class="nav-item" asp-controller="Sponsorship" asp-action="Deliveries"><i class="bi bi-box-seam"></i>Teslimatlar</a>
+            }
+            <a class="nav-item" asp-controller="Sponsorship" asp-action="Obligations"><i class="bi bi-check2-all"></i>Sponsor Yükümlülükleri</a>
+            @if (Access.IsBoard)
+            {
+                <div class="nav-label">YÖNETİM</div>
+                <a class="nav-item @(controller == "Terms" ? "active" : "")" asp-controller="Terms" asp-action="Index"><i class="bi bi-archive"></i>Akademik Dönemler</a>
+            }
+            @if (Access.IsSuperAdmin)
+            {
+                <a class="nav-item @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index"><i class="bi bi-person-gear"></i>Kullanıcı Yönetimi</a>
+            }
+        </nav>
+        <div class="sidebar-bottom"><div class="community-card"><i class="bi bi-code-slash"></i><strong>Bir topluluktan fazlası.</strong><p>Fikirleri birlikte hayata geçiriyoruz.</p><span>SAÜ YMT <i class="bi bi-arrow-up-right"></i></span></div><a class="nav-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-gear"></i>Hesap Ayarları</a><div class="sidebar-version"><span class="online-dot"></span> Kulüp operasyon platformu <span>v0.1</span></div></div>
+    </aside>
+    <div class="sidebar-backdrop" id="menu-backdrop"></div>
+    <div class="app-shell">
+        <header class="topbar">
+            <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Menüyü aç" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
+            <span class="breadcrumb-text">Çalışma Alanı <i class="bi bi-chevron-right"></i> <strong>@ViewData["Title"]</strong></span>
+            <div class="topbar-actions"><span class="today-label">@today.ToString("dd MMMM yyyy")</span><button class="icon-button" id="theme-toggle" type="button" aria-label="Temayı değiştir"><i class="bi bi-moon"></i></button><a class="icon-button notification-button" asp-controller="Notifications" asp-action="Index" aria-label="Bildirimler"><i class="bi bi-bell"></i><span id="notification-count" class="notification-count" hidden></span></a><div class="topbar-divider"></div><div class="dropdown"><button class="profile-button" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar">YM</span><span class="profile-text">Hesabım<small>@(Access.IsSuperAdmin ? "Sistem Yöneticisi" : Access.IsBoard ? "Yönetim Kurulu" : "Topluluk Üyesi")</small></span><i class="bi bi-chevron-down"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Parolamı değiştir</a></li><li><form asp-controller="Account" asp-action="Logout" method="post"><button class="dropdown-item" type="submit">Güvenli çıkış</button></form></li></ul></div></div>
+        </header>
+        <main id="main" class="main-content">
+            @if (Environment.EnvironmentName == "Development" && Config.GetValue<bool>("Seed:Enabled")) { <div class="dev-notice"><i class="bi bi-info-circle"></i> Geliştirme ortamı · “Örnek” etiketli kayıtlar demo verisidir.</div> }
+            @if (TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+            @RenderBody()
+            <footer class="page-footer"><span>© @today.Year SAÜ Yazılım Mühendisliği Topluluğu</span><span>Birlikte üret. Birlikte geliştir.</span></footer>
+        </main>
+    </div>
+}
+else { <main id="main">@RenderBody()</main> }
+<script src="~/lib/bootstrap.bundle.min.js"></script>
+@if (loggedIn) { <script src="~/lib/signalr.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script> }
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

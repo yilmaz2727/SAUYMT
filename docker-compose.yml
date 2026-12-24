@@ -1,0 +1,50 @@
+name: sauymt
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sauymt}
+      POSTGRES_USER: ${POSTGRES_USER:-sauymt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  migrate:
+    build: .
+    command: [--migrate]
+    environment: &app_environment
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=db;Database=${POSTGRES_DB:-sauymt};Username=${POSTGRES_USER:-sauymt};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      Bootstrap__Email: ${BOOTSTRAP_EMAIL:?Set BOOTSTRAP_EMAIL}
+      Bootstrap__Password: ${BOOTSTRAP_PASSWORD:?Set BOOTSTRAP_PASSWORD}
+      Seed__Enabled: ${SEED_ENABLED:-false}
+      AllowedHosts: ${ALLOWED_HOSTS:-localhost;127.0.0.1}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - app_data:/app/App_Data
+    profiles: [setup]
+  web:
+    build: .
+    environment:
+      <<: *app_environment
+      # Bootstrap credentials are needed only by the one-off migration/provisioning job.
+      Bootstrap__Email: ''
+      Bootstrap__Password: ''
+    ports:
+      - '127.0.0.1:${WEB_PORT:-5080}:8080'
+    volumes:
+      - app_data:/app/App_Data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  app_data:
