@@ -1,0 +1,15 @@
+@model CompetitionApplicationInput
+@{ViewData["Title"]="Takıma başvur";}
+<div class="page-heading"><h1>Takıma başvur</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="OpeningId"/>
+<div class="row g-3">
+<div class="col-12 col-lg-12"><label class="form-label" for="Motivation">Motivasyon açıklaması</label>
+<textarea class="form-control" asp-for="Motivation" rows="3"></textarea>
+<span asp-validation-for="Motivation" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Experience">Teknik deneyim</label>
+<textarea class="form-control" asp-for="Experience" rows="3"></textarea>
+<span asp-validation-for="Experience" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="PortfolioUrl">GitHub veya portföy</label>
+<input class="form-control" asp-for="PortfolioUrl" type="url" />
+<span asp-validation-for="PortfolioUrl" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

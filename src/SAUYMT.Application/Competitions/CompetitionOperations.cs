@@ -11,6 +11,7 @@ namespace SAUYMT.Application.Competitions;
 
 public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess access,CompetitionAccess permissions,TimeProvider clock,INotificationPush push,IPhase3WorkflowHooks? hooks=null)
 {
+    private readonly HashSet<Guid> pendingPush=[];
     private static void Validate(object input) { var results=new List<ValidationResult>(); if(!Validator.TryValidateObject(input,new ValidationContext(input),results,true))throw new BusinessRuleException(results[0].ErrorMessage??"Alanları kontrol edin."); }
     private static void Check(Entity x,Guid version) { if(x.Version!=version)throw new BusinessRuleException("Kayıt değişmiş. Sayfayı yenileyin."); x.Version=Guid.NewGuid(); }
     private static DateTimeOffset? Utc(DateTime? value)=>value.HasValue?ClubTime.ToUtc(value.Value):null;
@@ -19,7 +20,7 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
     private async Task ScopeMember(Guid user,Guid committee,Guid term,CancellationToken ct) { await Member(user,ct); if(!await db.Memberships.AnyAsync(x=>x.UserId==user&&x.CommitteeId==committee&&x.TermId==term,ct))throw new BusinessRuleException("Araştırma sorumlusu aynı komite ve dönemde olmalıdır."); }
     private async Task Notify(IEnumerable<Guid> recipients,string title,string link,string key,CancellationToken ct)
     {
-        foreach(var id in recipients.Distinct())if(!await db.Notifications.AnyAsync(x=>x.DeduplicationKey==key+":"+id,ct))db.Notifications.Add(new Notification{UserId=id,Title=title,Link=link,DeduplicationKey=key+":"+id});
+        foreach(var id in recipients.Distinct())if(!await db.Notifications.AnyAsync(x=>x.DeduplicationKey==key+":"+id,ct)){db.Notifications.Add(new Notification{UserId=id,Title=title,Link=link,DeduplicationKey=key+":"+id});pendingPush.Add(id);}
     }
     private async Task<List<Guid>> Leaders(Guid committee,Guid term,CancellationToken ct)=>await db.Memberships.Where(x=>x.CommitteeId==committee&&x.TermId==term&&x.IsLeader&&x.User.IsActive).Select(x=>x.UserId).ToListAsync(ct);
     private async Task Save(Guid competition,Guid? team,CancellationToken ct)
@@ -27,7 +28,7 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
         await db.SaveChangesAsync(ct);
         if(hooks!=null) { await hooks.CompetitionChangedAsync(competition,team,ct); await db.SaveChangesAsync(ct); }
     }
-    private async Task Push(CancellationToken ct) { foreach(var id in await db.Notifications.Where(x=>!x.IsRead).Select(x=>x.UserId).Distinct().ToListAsync(ct))try{await push.SendAsync(id,ct);}catch(OperationCanceledException){throw;}catch { /* Persisted notifications survive transport failure. */ } }
+    private async Task Push(CancellationToken ct) { foreach(var id in pendingPush)try{await push.SendAsync(id,ct);}catch(OperationCanceledException){throw;}catch { /* Persisted notifications survive transport failure. */ } }
     public async Task<Guid> SaveCategoryAsync(Guid? id,Guid version,string name,bool active,CancellationToken ct=default)
     {
         await permissions.RequireActiveAsync(ct);if(!access.IsBoard)throw new AccessDeniedException(); name=name.Trim();if(name.Length is <1 or >180)throw new BusinessRuleException("Kategori adı 1–180 karakter olmalıdır.");
@@ -78,7 +79,7 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
     }
     public async Task SaveMemberAsync(Guid teamId,Guid teamVersion,Guid userId,string role,bool active,CancellationToken ct=default)
     {
-        var team=await permissions.RequireTeamAsync(teamId,true,ct);Check(team,teamVersion);if(role.Trim().Length is <1 or >180)throw new BusinessRuleException("Takım rolü 1–180 karakter olmalıdır.");if(!active&&userId==team.CaptainId)throw new BusinessRuleException("Önce kaptanlığı devredin.");
+        var team=await permissions.RequireTeamAsync(teamId,true,ct);Check(team,teamVersion);await Member(userId,ct);if(role.Trim().Length is <1 or >180)throw new BusinessRuleException("Takım rolü 1–180 karakter olmalıdır.");if(!active&&userId==team.CaptainId)throw new BusinessRuleException("Önce kaptanlığı devredin.");
         team.Competition.Version=Guid.NewGuid();var member=await db.CompetitionTeamMembers.SingleOrDefaultAsync(x=>x.TeamId==teamId&&x.UserId==userId,ct);
         if(active){await EnsureTeamMemberEligible(team.CompetitionId,teamId,userId,team.Competition.AllowMultipleTeamsPerMember,ct);if(member==null||!member.IsActive)CompetitionRules.RequireCapacity(await db.CompetitionTeamMembers.CountAsync(x=>x.TeamId==teamId&&x.IsActive,ct),team.Competition.MaximumTeamSize);}
         if(member==null){member=new CompetitionTeamMember{TeamId=teamId,UserId=userId};db.CompetitionTeamMembers.Add(member);}member.Role=role.Trim();member.IsActive=active;
@@ -123,7 +124,7 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
         if(Utc(input.SubmittedAt)>clock.GetUtcNow()||Utc(input.ResultAt)>clock.GetUtcNow())throw new BusinessRuleException("Gerçek işlem tarihi gelecekte olamaz.");
         var resultChanged=x.ResultVerified!=input.ResultVerified||x.Achievement!=input.Achievement||x.Award!=input.Award||x.ResultAt!=Utc(input.ResultAt);
         if(resultChanged&&(x.ResultVerified||input.ResultVerified)&&!await access.CanAccessAsync(team.CommitteeId,team.TermId,true,ct))throw new AccessDeniedException();
-        x.Status=input.Status;x.Number=input.Number;x.SubmittedAt=Utc(input.SubmittedAt);x.ResultAt=Utc(input.ResultAt);x.EvaluationNotes=input.EvaluationNotes;x.Achievement=input.Achievement;x.Award=input.Award;x.ResultVerified=input.ResultVerified;x.VerifiedById=input.ResultVerified?access.UserId:null;x.VerifiedAt=input.ResultVerified?clock.GetUtcNow():null;
+        x.Status=input.Status;x.Number=input.Number;x.SubmittedAt=Utc(input.SubmittedAt);x.ResultAt=Utc(input.ResultAt);x.EvaluationNotes=input.EvaluationNotes;x.Achievement=input.Achievement;x.Award=input.Award;x.ResultVerified=input.ResultVerified;if(resultChanged){x.VerifiedById=input.ResultVerified?access.UserId:null;x.VerifiedAt=input.ResultVerified?clock.GetUtcNow():null;}
         if(x.ResultVerified&&(!x.ResultAt.HasValue||string.IsNullOrWhiteSpace(x.Achievement)&&string.IsNullOrWhiteSpace(x.Award)))throw new BusinessRuleException("Doğrulama için sonuç tarihi ve başarı/ödül bilgisi gerekli.");
         await using var tx=await db.BeginTransactionAsync(ct);await Save(team.CompetitionId,team.Id,ct);await tx.CommitAsync(ct);
     }
@@ -143,7 +144,7 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
     public async Task SaveStageResultAsync(CompetitionStageResultInput input,CancellationToken ct=default)
     {
         Validate(input);var team=await permissions.RequireTeamAsync(input.TeamId,true,ct);Check(team,input.TeamVersion);if(!await db.CompetitionStages.AnyAsync(x=>x.Id==input.StageId&&x.CompetitionId==team.CompetitionId&&!x.IsArchived,ct))throw new AccessDeniedException();if(input.IsVerified&&!await access.CanAccessAsync(team.CommitteeId,team.TermId,true,ct))throw new AccessDeniedException();
-        var x=input.Id.HasValue?await db.CompetitionTeamStageResults.SingleOrDefaultAsync(x=>x.Id==input.Id&&x.TeamId==team.Id&&x.StageId==input.StageId,ct)??throw new AccessDeniedException():new CompetitionTeamStageResult{TeamId=team.Id,StageId=input.StageId};if(input.Id.HasValue)Check(x,input.Version);else db.CompetitionTeamStageResults.Add(x);x.Result=input.Result;x.IsVerified=input.IsVerified;x.ResultAt=Utc(input.ResultAt);x.RecordedById=access.UserId;if(x.ResultAt>clock.GetUtcNow())throw new BusinessRuleException("Sonuç tarihi gelecekte olamaz.");
+        var x=input.Id.HasValue?await db.CompetitionTeamStageResults.SingleOrDefaultAsync(x=>x.Id==input.Id&&x.TeamId==team.Id&&x.StageId==input.StageId,ct)??throw new AccessDeniedException():new CompetitionTeamStageResult{TeamId=team.Id,StageId=input.StageId};if(input.Id.HasValue)Check(x,input.Version);else db.CompetitionTeamStageResults.Add(x);if(x.IsVerified&&!await access.CanAccessAsync(team.CommitteeId,team.TermId,true,ct))throw new AccessDeniedException();x.Result=input.Result;x.IsVerified=input.IsVerified;x.ResultAt=Utc(input.ResultAt);x.RecordedById=access.UserId;if(x.ResultAt>clock.GetUtcNow())throw new BusinessRuleException("Sonuç tarihi gelecekte olamaz.");
         await using var tx=await db.BeginTransactionAsync(ct);await Save(team.CompetitionId,team.Id,ct);await tx.CommitAsync(ct);
     }
     public async Task ArchiveTeamAsync(Guid id,Guid version,CancellationToken ct=default) { var x=await permissions.RequireTeamAsync(id,true,ct);Check(x,version);x.IsArchived=true;await using var tx=await db.BeginTransactionAsync(ct);await Save(x.CompetitionId,x.Id,ct);await tx.CommitAsync(ct); }

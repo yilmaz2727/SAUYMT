@@ -1,0 +1,50 @@
+@model CompetitionTeamInput
+@{ViewData["Title"]="Yarışma takımı";}
+<div class="page-heading"><h1>Yarışma takımı</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="CompetitionId"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Name">Takım adı</label>
+<input class="form-control" asp-for="Name" type="text" />
+<span asp-validation-for="Name" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="CaptainId">Takım kaptanı (devir komite yöneticisine aittir)</label>
+<select class="form-select" asp-for="CaptainId" asp-items="ViewBag.Members"></select>
+<span asp-validation-for="CaptainId" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Mentor">Akademik danışman / mentor</label>
+<input class="form-control" asp-for="Mentor" type="text" />
+<span asp-validation-for="Mentor" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ProjectName">Proje adı</label>
+<input class="form-control" asp-for="ProjectName" type="text" />
+<span asp-validation-for="ProjectName" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="ProjectDescription">Proje açıklaması</label>
+<textarea class="form-control" asp-for="ProjectDescription" rows="3"></textarea>
+<span asp-validation-for="ProjectDescription" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Technologies">Teknolojiler</label>
+<textarea class="form-control" asp-for="Technologies" rows="3"></textarea>
+<span asp-validation-for="Technologies" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="RepositoryUrl">GitHub repository</label>
+<input class="form-control" asp-for="RepositoryUrl" type="url" />
+<span asp-validation-for="RepositoryUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="DocumentationUrl">Dokümantasyon bağlantısı</label>
+<input class="form-control" asp-for="DocumentationUrl" type="url" />
+<span asp-validation-for="DocumentationUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="CommunicationUrl">Takım iletişim bağlantısı</label>
+<input class="form-control" asp-for="CommunicationUrl" type="url" />
+<span asp-validation-for="CommunicationUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="EstimatedBudget">Tahmini bütçe</label>
+<input class="form-control" asp-for="EstimatedBudget" type="number" step="any"/>
+<span asp-validation-for="EstimatedBudget" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Currency">Para birimi</label>
+<select class="form-select" asp-for="Currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+<span asp-validation-for="Currency" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="EquipmentNeeds">Ekipman ihtiyaçları</label>
+<textarea class="form-control" asp-for="EquipmentNeeds" rows="3"></textarea>
+<span asp-validation-for="EquipmentNeeds" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="SponsorshipNeeds">Sponsorluk ihtiyacı</label>
+<textarea class="form-control" asp-for="SponsorshipNeeds" rows="3"></textarea>
+<span asp-validation-for="SponsorshipNeeds" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="PreparationNotes">Hazırlık notları</label>
+<textarea class="form-control" asp-for="PreparationNotes" rows="3"></textarea>
+<span asp-validation-for="PreparationNotes" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

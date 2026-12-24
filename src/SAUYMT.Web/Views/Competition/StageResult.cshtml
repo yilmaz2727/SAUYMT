@@ -1,0 +1,21 @@
+@model CompetitionStageResultInput
+@{ViewData["Title"]="Aşama sonucu";}
+<div class="page-heading"><h1>Aşama sonucu</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="TeamId"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="TeamVersion"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="StageId">Yarışma aşaması</label>
+<select class="form-select" asp-for="StageId" asp-items="ViewBag.Stages"></select>
+<span asp-validation-for="StageId" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Result">Sonuç / değerlendirme</label>
+<textarea class="form-control" asp-for="Result" rows="3"></textarea>
+<span asp-validation-for="Result" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResultAt">Sonuç tarihi</label>
+<input class="form-control" asp-for="ResultAt" type="datetime-local" />
+<span asp-validation-for="ResultAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="IsVerified">Doğrulanmış sonuç (komite yöneticisi)</label>
+<input class="form-check-input" asp-for="IsVerified" type="checkbox" />
+<span asp-validation-for="IsVerified" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

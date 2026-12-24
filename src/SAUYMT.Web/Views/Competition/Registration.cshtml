@@ -1,0 +1,32 @@
+@model CompetitionRegistrationInput
+@{ViewData["Title"]="Başvuru ve sonuç takibi";}
+<div class="page-heading"><h1>Başvuru ve sonuç takibi</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="TeamId"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="TeamVersion"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Status">Başvuru durumu</label>
+<select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<TeamRegistrationStatus>()"></select>
+<span asp-validation-for="Status" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Number">Resmî başvuru numarası</label>
+<input class="form-control" asp-for="Number" type="text" />
+<span asp-validation-for="Number" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="SubmittedAt">Gerçek başvuru tarihi</label>
+<input class="form-control" asp-for="SubmittedAt" type="datetime-local" />
+<span asp-validation-for="SubmittedAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResultAt">Sonuç tarihi</label>
+<input class="form-control" asp-for="ResultAt" type="datetime-local" />
+<span asp-validation-for="ResultAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="EvaluationNotes">Değerlendirme notları</label>
+<textarea class="form-control" asp-for="EvaluationNotes" rows="3"></textarea>
+<span asp-validation-for="EvaluationNotes" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Achievement">Başarı / derece bilgisi</label>
+<textarea class="form-control" asp-for="Achievement" rows="3"></textarea>
+<span asp-validation-for="Achievement" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Award">Ödül bilgisi</label>
+<textarea class="form-control" asp-for="Award" rows="3"></textarea>
+<span asp-validation-for="Award" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResultVerified">Sonuç doğrulandı (yalnızca yetkili komite yöneticisi)</label>
+<input class="form-check-input" asp-for="ResultVerified" type="checkbox" />
+<span asp-validation-for="ResultVerified" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>
