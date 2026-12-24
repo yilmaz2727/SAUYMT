@@ -20,7 +20,7 @@ public interface IEventSponsorshipSync
     Task PushChangesAsync(CancellationToken ct);
 }
 
-public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock,INotificationPush push,IPhase3SourceAccess? sourceAccess=null,IPhase3WorkflowHooks? phase3Hooks=null) : IEventSponsorshipSync
+public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock,INotificationPush push,IPhase3SourceAccess? sourceAccess=null) : IEventSponsorshipSync
 {
     private readonly HashSet<Guid> recipients=[];
     public Task PushChangesAsync(CancellationToken ct)=>PushAsync(ct);
@@ -105,11 +105,8 @@ public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess 
     private async Task SyncRequestSourceAsync(SponsorshipRequest request,CancellationToken ct)
     {
         if(request.EventId is {} eventId)await SyncEventAsync(eventId,ct);
-        else if(request.CompetitionTeamId is {} teamId && phase3Hooks!=null)
-        {
-            var competitionId=await ((ICompetitionDbContext)db).CompetitionTeams.Where(x=>x.Id==teamId).Select(x=>x.CompetitionId).SingleAsync(ct);
-            await phase3Hooks.CompetitionChangedAsync(competitionId,teamId,ct);
-        }
+        else if(request.CompetitionTeamId is {} teamId)
+            (await ((ICompetitionDbContext)db).CompetitionTeams.SingleAsync(x=>x.Id==teamId,ct)).UpdatedAt=clock.GetUtcNow();
     }
     private async Task<Phase3SourceScope> RequireRequestSourceAsync(Guid? eventId,Guid? teamId,bool manage,CancellationToken ct)
     {
@@ -122,7 +119,9 @@ public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess 
             return new(parent.CommitteeId,parent.TermId,parent.Title);
         }
         if(sourceAccess==null)throw new AccessDeniedException();
-        return await sourceAccess.RequireAsync(new(CompetitionTeamId:teamId),manage,ct);
+        var scope=await sourceAccess.RequireAsync(new(CompetitionTeamId:teamId),manage,ct);
+        if(manage)(await ((ICompetitionDbContext)db).CompetitionTeams.SingleAsync(x=>x.Id==teamId,ct)).UpdatedAt=clock.GetUtcNow();
+        return scope;
     }
     private async Task SyncRequestsAsync(Guid agreementId,CancellationToken ct)
     {
