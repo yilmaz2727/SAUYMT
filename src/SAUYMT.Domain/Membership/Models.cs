@@ -27,6 +27,8 @@ public sealed class AcademicTerm : Entity
 public sealed class Committee : Entity
 {
     public bool IsSponsorship { get; set; }
+    public bool IsCompetition { get; set; }
+    public bool IsMedia { get; set; }
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string Color { get; set; } = "#137c66";

@@ -21,6 +21,8 @@ public sealed class PasswordModel
 }
 public sealed class CommitteeInput
 {
+    [Display(Name="Yarışma operasyonlarını bu komite yönetsin")] public bool IsCompetition {get;set;}
+    [Display(Name="Medya operasyonlarını bu komite yönetsin")] public bool IsMedia {get;set;}
     [Display(Name="Sponsorluk operasyonlarını bu komite yönetsin")] public bool IsSponsorship {get;set;}
     public Guid Id { get; set; }
     public Guid Version { get; set; }
