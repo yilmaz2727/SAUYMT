@@ -24,10 +24,11 @@ public sealed class Phase3SourceAccess(IClubDbContext db,IClubAccess access,Comp
         else if(s.CompetitionId is {} c){var x=await competition.RequireCompetitionAsync(c,manage,ct);result=new(x.CommitteeId,x.TermId,x.Title);}
         else if(s.SponsorObligationId is {} o)
         {
-            var x=await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).SingleOrDefaultAsync(x=>x.Id==o,ct)??throw new AccessDeniedException();
-            if(!access.IsBoard&&!await access.CanAccessAsync(x.WorkItem.CommitteeId,x.WorkItem.TermId,true,ct)&&(!manage&& !x.WorkItem.Assignments.Any(a=>a.UserId==access.UserId)||manage))throw new AccessDeniedException();
+            var x=await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).Include(x=>x.Agreement).ThenInclude(x=>x.Opportunity).SingleOrDefaultAsync(x=>x.Id==o,ct)??throw new AccessDeniedException();
+            var destination=await access.CanAccessAsync(x.WorkItem.CommitteeId,x.WorkItem.TermId,true,ct)||(!manage&&x.WorkItem.Assignments.Any(a=>a.UserId==access.UserId));
+            if(!access.IsBoard&&!destination)await sponsor.OpportunityAsync(x.Agreement.OpportunityId,manage,ct);
             if(manage&&x.WorkItem.IsArchived)throw new BusinessRuleException("Arşivlenmiş yükümlülük değiştirilemez.");
-            result=new(x.WorkItem.CommitteeId,x.WorkItem.TermId,x.WorkItem.Title);
+            result=new(x.Agreement.Opportunity.CommitteeId,x.WorkItem.TermId,x.WorkItem.Title);
         }
         else if(s.SponsorshipAgreementId is {} a)
         {

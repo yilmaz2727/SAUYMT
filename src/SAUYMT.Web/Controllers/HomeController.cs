@@ -8,10 +8,11 @@ using SAUYMT.Domain.Tasks;
 using SAUYMT.Infrastructure.Persistence;
 using SAUYMT.Web.Models;
 using SAUYMT.Application.Sponsorship;
+using SAUYMT.Application.Integration;
 
 namespace SAUYMT.Web.Controllers;
 
-public sealed class HomeController(ClubDbContext db, IClubAccess access, TimeProvider clock,SponsorshipQueries sponsors) : Controller
+public sealed class HomeController(ClubDbContext db, IClubAccess access, TimeProvider clock,SponsorshipQueries sponsors,IEnumerable<IPhase3CalendarFeed> phase3Calendars) : Controller
 {
     public async Task<IActionResult> Index(Guid? termId, CancellationToken ct)
     {
@@ -48,6 +49,9 @@ public sealed class HomeController(ClubDbContext db, IClubAccess access, TimePro
         var tasks = await access.VisibleWork().Where(x => !x.IsArchived && x.Status != WorkStatus.Completed && x.Status != WorkStatus.Cancelled && x.DueAt >= start.ToUniversalTime() && x.DueAt < end.ToUniversalTime() && (!termId.HasValue || x.TermId == termId))
             .Select(x => new { title = "Görev · " + x.Title, start = x.DueAt, end = x.DueAt, url = "/Work/Details/" + x.Id, color = x.SponsorshipOpportunityId!=null||x.SponsorshipRequestId!=null?"#8a64ac":"#bf8b30" }).ToListAsync(ct);
         var sponsorship=await sponsors.CalendarAsync(start.ToUniversalTime(),end.ToUniversalTime(),termId,ct);
-        return Json(events.Cast<object>().Concat(tasks).Concat(sponsorship));
+        var entries=new List<object>();
+        foreach(var feed in phase3Calendars)
+            entries.AddRange((await feed.GetAsync(start.ToUniversalTime(),end.ToUniversalTime(),termId,ct)).Select(x=>new{title=x.Title,start=x.Start,end=x.End,url=x.Url,color=x.Color}));
+        return Json(events.Cast<object>().Concat(tasks).Concat(sponsorship).Concat(entries));
     }
 }

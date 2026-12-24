@@ -76,6 +76,7 @@ public sealed class DashboardModel
     public List<AuditLog> Activities { get; set; } = [];
 }
 public sealed record CommitteeLoad(string Name, string Color, int Open, int Total);
+public sealed record EventMediaSummary(Guid Id,string Title,SAUYMT.Domain.Media.MediaContentType ContentType,SAUYMT.Domain.Media.MediaStage Stage,DateTimeOffset? DueAt,bool Approved,int PublishedPlans);
 public sealed record FailureModel(string Message, string? RequestId = null);
 public sealed class WorkDetailsModel
 {

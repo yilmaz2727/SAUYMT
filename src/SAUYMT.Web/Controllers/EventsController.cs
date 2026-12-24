@@ -31,6 +31,8 @@ public sealed class EventsController(ClubDbContext database, IClubAccess permiss
         ViewBag.CanManage = !entity.IsArchived && !entity.Term.IsArchived && await access.CanAccessAsync(entity.CommitteeId, entity.TermId, true, ct);
         ViewBag.Sponsorship=await sponsors.EventSummaryAsync(id,ct);
         ViewBag.SponsorObligations=await sponsors.EventObligationsAsync(id,ct);
+        ViewBag.EventMedia=await db.MediaRequests.Where(x=>x.EventId==id&&!x.IsArchived).Select(x=>new EventMediaSummary(x.Id,x.Title,x.ContentType,x.Stage,x.DueAt,x.ApprovedVersionId!=null,x.PublishingPlans.Count(p=>p.Status==Domain.Media.PublishingStatus.Published))).ToListAsync(ct);
+        ViewBag.MediaAlbums=await db.MediaAlbums.Where(x=>x.EventId==id&&!x.IsArchived).OrderBy(x=>x.Title).ToListAsync(ct);
         return View(entity);
     }
     public async Task<IActionResult> Edit(Guid? id, CancellationToken ct)
