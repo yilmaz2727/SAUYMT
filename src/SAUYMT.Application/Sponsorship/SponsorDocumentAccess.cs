@@ -23,7 +23,7 @@ public sealed class SponsorDocumentAccess(IClubDbContext db,IClubAccess access,S
         if(doc.SponsorshipRequestId is {} requestId)
         {
             var request=await permissions.RequestAsync(requestId,false,ct);
-            if(write){await permissions.OpenAsync(request.TermId,ct);if(!await access.CanAccessAsync(request.SourceCommitteeId,request.TermId,true,ct)&&!await access.CanAccessAsync(request.CommitteeId,request.TermId,true,ct))throw new AccessDeniedException();}
+            if(write){await permissions.OpenAsync(request.TermId,ct);if(!await permissions.CanManageSourceAsync(request,ct)&&!await access.CanAccessAsync(request.CommitteeId,request.TermId,true,ct))throw new AccessDeniedException();}
             return("Request",requestId);
         }
         if(doc.SponsorObligationId is {} obligationId)

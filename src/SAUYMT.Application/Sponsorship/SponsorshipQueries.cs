@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SAUYMT.Application.Abstractions;
 using SAUYMT.Domain.Sponsorship;
 using SAUYMT.Domain.Tasks;
+using SAUYMT.Application.Integration;
 
 namespace SAUYMT.Application.Sponsorship;
 
@@ -9,6 +10,7 @@ public sealed class SponsorshipFilter
 {
     public Guid? TermId {get;set;}
     public Guid? EventId {get;set;}
+    public Guid? CompetitionTeamId {get;set;}
     public Guid? CompanyId {get;set;}
     public Guid? UserId {get;set;}
     public DateTime? From {get;set;}
@@ -33,7 +35,7 @@ public sealed class SponsorshipDashboard
 public sealed record NeedSummary(Guid Id,string Description,SupportKind Kind,string Unit,string Currency,decimal Target,decimal Agreed,decimal Received,DateTimeOffset? NextExpectedAt=null);
 public sealed record RequestSummary(Guid Id,string Title,RequestStatus Status,bool IsRequired,bool NeedsReview,List<string> Owners,List<NeedSummary> Needs,List<string> Companies,int DiscussionCount=0);
 public sealed record EventObligationSummary(string Title,Domain.Tasks.WorkStatus Status,DateTimeOffset DueAt);
-public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock)
+public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock,IPhase3SourceAccess? sources=null)
 {
     public IQueryable<SponsorshipOpportunity> Opportunities(SponsorshipFilter filter)
     {
@@ -41,6 +43,7 @@ public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,Spon
         if(filter.TermId.HasValue)query=query.Where(x=>x.TermId==filter.TermId);
         if(filter.CompanyId.HasValue)query=query.Where(x=>x.CompanyId==filter.CompanyId);
         if(filter.EventId.HasValue)query=query.Where(x=>x.Events.Any(e=>e.EventId==filter.EventId));
+        if(filter.CompetitionTeamId.HasValue)query=query.Where(x=>x.Requests.Any(r=>r.Request.CompetitionTeamId==filter.CompetitionTeamId));
         if(filter.UserId.HasValue)query=query.Where(x=>x.Assignments.Any(a=>a.UserId==filter.UserId));
         if(filter.From.HasValue){var start=Common.ClubTime.ToUtc(filter.From.Value.Date);query=query.Where(x=>x.CreatedAt>=start);}
         if(filter.To.HasValue){var end=Common.ClubTime.ToUtc(filter.To.Value.Date.AddDays(1));query=query.Where(x=>x.CreatedAt<end);}
@@ -52,6 +55,7 @@ public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,Spon
         var query=permissions.Requests();
         if(filter.TermId.HasValue)query=query.Where(x=>x.TermId==filter.TermId);
         if(filter.EventId.HasValue)query=query.Where(x=>x.EventId==filter.EventId);
+        if(filter.CompetitionTeamId.HasValue)query=query.Where(x=>x.CompetitionTeamId==filter.CompetitionTeamId);
         if(filter.UserId.HasValue)query=query.Where(x=>x.Assignments.Any(a=>a.UserId==filter.UserId));
         if(filter.CompanyId.HasValue)query=query.Where(x=>db.SponsorshipOpportunityRequests.Any(r=>r.RequestId==x.Id&&r.Opportunity.CompanyId==filter.CompanyId));
         if(filter.From.HasValue){var start=Common.ClubTime.ToUtc(filter.From.Value.Date);query=query.Where(x=>x.CreatedAt>=start);}
@@ -68,10 +72,10 @@ public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,Spon
         var requested=await query.GroupBy(x=>x.Currency).Select(g=>new{Currency=g.Key,Value=g.Sum(x=>x.RequestedCash)}).ToListAsync(ct);
         model.Money=requested.Select(x=>x.Currency).Union(items.Where(x=>x.Kind==SupportKind.Cash).Select(x=>x.Currency)).Distinct().Select(currency=>new MoneyTotal(currency,requested.Where(x=>x.Currency==currency).Sum(x=>x.Value),items.Where(x=>x.Kind==SupportKind.Cash&&x.Currency==currency).Sum(x=>x.Committed),items.Where(x=>x.Kind==SupportKind.Cash&&x.Currency==currency).Sum(x=>x.Received))).ToList();
         model.InKind=items.Where(x=>x.Kind!=SupportKind.Cash).GroupBy(x=>new{x.Kind,x.Unit}).Select(g=>new InKindTotal(g.Key.Kind,g.Key.Unit,g.Sum(x=>x.Committed),g.Sum(x=>x.Received))).ToList();
-        if(filter.EventId.HasValue)
+        if(filter.EventId.HasValue||filter.CompetitionTeamId.HasValue)
         {
             // Event reports use allocations, never the full shared contract amount.
-            var allocations=await db.SponsorshipAgreementAllocations.Include(x=>x.Item).ThenInclude(x=>x.Deliveries).Where(x=>ids.Contains(x.Item.Agreement.OpportunityId)&&x.RequestItem.Request.EventId==filter.EventId&&x.Item.Agreement.Status!=AgreementStatus.Cancelled&&x.Item.Agreement.Status!=AgreementStatus.PendingApproval).ToListAsync(ct);
+            var allocations=await db.SponsorshipAgreementAllocations.Include(x=>x.Item).ThenInclude(x=>x.Deliveries).Where(x=>ids.Contains(x.Item.Agreement.OpportunityId)&&(filter.EventId.HasValue?x.RequestItem.Request.EventId==filter.EventId:x.RequestItem.Request.CompetitionTeamId==filter.CompetitionTeamId)&&x.Item.Agreement.Status!=AgreementStatus.Cancelled&&x.Item.Agreement.Status!=AgreementStatus.PendingApproval).ToListAsync(ct);
             var visibleRequests=Requests(filter).Select(x=>x.Id);
             var goals=await db.SponsorshipRequestItems.Where(x=>visibleRequests.Contains(x.RequestId)&&x.Kind==SupportKind.Cash).GroupBy(x=>x.Currency).Select(g=>new{Currency=g.Key,Value=g.Sum(x=>x.Target)}).ToListAsync(ct);
             model.Money=goals.Select(x=>x.Currency).Union(allocations.Where(x=>x.Item.Kind==SupportKind.Cash).Select(x=>x.Item.Currency)).Distinct().Select(currency=>new MoneyTotal(currency,goals.Where(x=>x.Currency==currency).Sum(x=>x.Value),allocations.Where(x=>x.Item.Kind==SupportKind.Cash&&x.Item.Currency==currency).Sum(x=>x.Value),allocations.Where(x=>x.Item.Kind==SupportKind.Cash&&x.Item.Currency==currency).Sum(x=>x.Value*Math.Min(1,x.Item.Received/x.Item.Committed)))).ToList();
@@ -84,18 +88,28 @@ public sealed class SponsorshipQueries(IClubDbContext db,IClubAccess access,Spon
     public async Task<List<RequestSummary>> EventSummaryAsync(Guid eventId,CancellationToken ct=default)
     {
         var parent=await db.Events.SingleAsync(x=>x.Id==eventId,ct);await access.RequireAsync(parent.CommitteeId,parent.TermId,false,ct);
-        return await BuildSummaryAsync(eventId,ct);
+        return await BuildSummaryAsync(eventId,null,ct);
     }
     public async Task<RequestSummary> EventSummaryAsyncForRequest(SponsorshipRequest request,CancellationToken ct=default)
-    {await permissions.RequestAsync(request.Id,false,ct);return (await BuildSummaryAsync(request.EventId,ct)).Single(x=>x.Id==request.Id);}
-    private async Task<List<RequestSummary>> BuildSummaryAsync(Guid eventId,CancellationToken ct)
+    {await permissions.RequestAsync(request.Id,false,ct);return (await BuildSummaryAsync(request.EventId,request.CompetitionTeamId,ct)).Single(x=>x.Id==request.Id);}
+    public async Task<List<RequestSummary>> TeamSummaryAsync(Guid teamId,CancellationToken ct=default)
     {
-        var requests=await db.SponsorshipRequests.Include(x=>x.Items).Include(x=>x.Assignments).ThenInclude(x=>x.User).Where(x=>x.EventId==eventId).ToListAsync(ct);
-        var allocations=await db.SponsorshipAgreementAllocations.Include(x=>x.Item).ThenInclude(x=>x.Deliveries).Include(x=>x.Item).ThenInclude(x=>x.Agreement).ThenInclude(x=>x.Opportunity).ThenInclude(x=>x.Company).Where(x=>x.RequestItem.Request.EventId==eventId&&x.Item.Agreement.Status!=AgreementStatus.PendingApproval&&x.Item.Agreement.Status!=AgreementStatus.Cancelled).ToListAsync(ct);
-        var discussions=await db.SponsorshipOpportunityRequests.Where(x=>x.Request.EventId==eventId).Select(x=>new{x.RequestId,x.Opportunity.CompanyId}).Distinct().ToListAsync(ct);
+        if(sources==null)throw new AccessDeniedException();await sources.RequireAsync(new(CompetitionTeamId:teamId),false,ct);
+        return await BuildSummaryAsync(null,teamId,ct);
+    }
+    private async Task<List<RequestSummary>> BuildSummaryAsync(Guid? eventId,Guid? teamId,CancellationToken ct)
+    {
+        var requestIds=db.SponsorshipRequests.Where(x=>eventId.HasValue?x.EventId==eventId:x.CompetitionTeamId==teamId).Select(x=>x.Id);
+        var requests=await db.SponsorshipRequests.Include(x=>x.Items).Include(x=>x.Assignments).ThenInclude(x=>x.User).Where(x=>requestIds.Contains(x.Id)).ToListAsync(ct);
+        var allocations=await db.SponsorshipAgreementAllocations.Include(x=>x.Item).ThenInclude(x=>x.Deliveries).Include(x=>x.Item).ThenInclude(x=>x.Agreement).ThenInclude(x=>x.Opportunity).ThenInclude(x=>x.Company).Where(x=>requestIds.Contains(x.RequestItem.RequestId)&&x.Item.Agreement.Status!=AgreementStatus.PendingApproval&&x.Item.Agreement.Status!=AgreementStatus.Cancelled).ToListAsync(ct);
+        var discussions=await db.SponsorshipOpportunityRequests.Where(x=>requestIds.Contains(x.RequestId)).Select(x=>new{x.RequestId,x.Opportunity.CompanyId}).Distinct().ToListAsync(ct);
         return requests.Select(r=>new RequestSummary(r.Id,r.Title,r.Status,r.IsRequired,r.NeedsReview,r.Assignments.Select(a=>a.User.FullName).ToList(),r.Items.Select(i=>new NeedSummary(i.Id,i.Description,i.Kind,i.Unit,i.Currency,i.Target,allocations.Where(a=>a.RequestItemId==i.Id).Sum(a=>a.Value),allocations.Where(a=>a.RequestItemId==i.Id).Sum(a=>a.Value*Math.Min(1,a.Item.Received/a.Item.Committed)),allocations.Where(a=>a.RequestItemId==i.Id&&a.Item.Received<a.Item.Committed).Select(a=>(DateTimeOffset?)a.Item.ExpectedAt).Min())).ToList(),allocations.Where(a=>r.Items.Any(i=>i.Id==a.RequestItemId)).Select(a=>a.Item.Agreement.Opportunity.Company.Name).Distinct().ToList(),discussions.Count(d=>d.RequestId==r.Id))).ToList();
     }
-    public Task<List<EventObligationSummary>> EventObligationsAsync(Guid eventId,CancellationToken ct=default)=>db.SponsorObligations.Where(o=>db.SponsorshipAgreementAllocations.Any(a=>a.Item.AgreementId==o.AgreementId&&a.RequestItem.Request.EventId==eventId)).Select(x=>new EventObligationSummary(x.WorkItem.Title,x.WorkItem.Status,x.WorkItem.DueAt)).ToListAsync(ct);
+    public async Task<List<EventObligationSummary>> EventObligationsAsync(Guid eventId,CancellationToken ct=default)
+    {
+        var parent=await db.Events.SingleAsync(x=>x.Id==eventId,ct);await access.RequireAsync(parent.CommitteeId,parent.TermId,false,ct);
+        return await db.SponsorObligations.Where(o=>db.SponsorshipAgreementAllocations.Any(a=>a.Item.AgreementId==o.AgreementId&&a.RequestItem.Request.EventId==eventId)).Select(x=>new EventObligationSummary(x.WorkItem.Title,x.WorkItem.Status,x.WorkItem.DueAt)).ToListAsync(ct);
+    }
     public async Task<List<SponsorCalendarEntry>> CalendarAsync(DateTimeOffset from,DateTimeOffset to,Guid? termId,CancellationToken ct=default)
     {
         var ids=Opportunities(new(){TermId=termId}).Select(x=>x.Id);var rows=new List<SponsorCalendarEntry>();

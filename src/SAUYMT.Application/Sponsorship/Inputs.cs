@@ -38,14 +38,15 @@ public sealed class ContactInput : EditInput
 }
 public sealed class RequestInput : EditInput
 {
-    public Guid EventId {get;set;}
+    public Guid? EventId {get;set;}
+    public Guid? CompetitionTeamId {get;set;}
     public Guid OperationKey {get;set;}=Guid.NewGuid();
     [Required,StringLength(180),Display(Name="Talep başlığı")] public string Title {get;set;}="";
     [StringLength(4000),Display(Name="Açıklama")] public string Description {get;set;}="";
     [StringLength(4000),Display(Name="Sponsora sunulacak avantajlar")] public string Benefits {get;set;}="";
     [Display(Name="Son teslim · İstanbul")] public DateTime DueAt {get;set;}=ClubTime.Local(DateTimeOffset.UtcNow).AddDays(14);
     [Display(Name="Öncelik"),EnumDataType(typeof(Priority))] public Priority Priority {get;set;}
-    [Display(Name="Etkinlik için zorunlu ihtiyaç")] public bool IsRequired {get;set;}=true;
+    [Display(Name="Kaynak için zorunlu ihtiyaç")] public bool IsRequired {get;set;}=true;
     [Display(Name="Destek türü"),EnumDataType(typeof(SupportKind))] public SupportKind Kind {get;set;}
     [Display(Name="Hedef tutar / miktar")] public decimal Target {get;set;}
     [Required,StringLength(40),Display(Name="Birim (kişi, adet…)")] public string Unit {get;set;}="adet";
