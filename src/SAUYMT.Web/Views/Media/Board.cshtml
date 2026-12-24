@@ -1,0 +1,11 @@
+﻿@model PagedList<MediaRequest>
+@{ViewData["Title"]="Medya Kanban";}
+<h1>Kanban Panosu</h1><partial name="_Nav"/><partial name="_Filter"/>
+<p class="text-muted">Bu sayfada @Model.Total kaydın @Model.Items.Count tanesi gösteriliyor. Klavyeyle durum değiştirmek için talep detayını açın. Onay ve paylaşım adımları ilgili işlemden yürütülür.</p>
+<div class="d-flex gap-3 overflow-auto pb-4" data-media-board>
+@foreach(var stage in Enum.GetValues<MediaStage>()){<section class="panel p-3 flex-shrink-0" style="width:270px" data-stage="@stage"><h2 class="h6">@stage.Label()</h2>
+@foreach(var x in Model.Items.Where(x=>x.Stage==stage)){<article class="border rounded p-3 my-2" draggable="true" data-media-card><a asp-action="Details" asp-route-id="@x.Id">@x.Title</a><small class="d-block">@(x.DueAt.HasValue?Ui.Date(x.DueAt.Value):"Açıklanmadı")</small>
+<form method="post" asp-action="Transition" hidden><input name="id" value="@x.Id"/><input name="version" value="@x.Version"/><input name="next"/><input name="reason" value="Kanban panosundan taşındı."/></form></article>}</section>}
+</div><div class="d-flex gap-3"><span>Sayfa @Model.Page / @Model.PageCount</span>@if(Model.Page>1){<a asp-action="Board" asp-route-page="@(Model.Page-1)">Önceki</a>}@if(Model.Page<Model.PageCount){<a asp-action="Board" asp-route-page="@(Model.Page+1)">Sonraki</a>}</div>
+@section Scripts{<script src="~/js/media.js" asp-append-version="true"></script>}
+

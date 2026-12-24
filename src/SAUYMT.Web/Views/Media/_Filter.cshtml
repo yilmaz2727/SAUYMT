@@ -1,0 +1,10 @@
+﻿@{MediaFilter filter=ViewBag.Filter;}
+<form method="get" class="panel p-3 row g-2 mb-4">
+<div class="col-md-3"><label for="q" class="form-label">Arama</label><input id="q" name="Q" value="@filter.Q" class="form-control"/></div>
+<div class="col-md-3"><label for="term" class="form-label">Akademik dönem</label><select id="term" name="TermId" class="form-select" asp-items="ViewBag.Terms"><option value="">Tüm dönemler</option></select></div>
+<div class="col-md-3"><label for="stage" class="form-label">Durum</label><select id="stage" name="Stage" class="form-select"><option value="">Tüm durumlar</option>@foreach(var s in Enum.GetValues<MediaStage>()){<option value="@s" selected="@(s==filter.Stage)">@s.Label()</option>}</select></div>
+<div class="col-md-3"><label for="type" class="form-label">İçerik türü</label><select id="type" name="ContentType" class="form-select"><option value="">Tüm türler</option>@foreach(var s in Enum.GetValues<MediaContentType>()){<option value="@s" selected="@(s==filter.ContentType)">@s.Label()</option>}</select></div>
+<div class="col-md-4"><label for="from" class="form-label">Teslim başlangıcı</label><input id="from" name="From" value="@filter.From?.ToString("yyyy-MM-ddTHH:mm")" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4"><label for="to" class="form-label">Teslim bitişi</label><input id="to" name="To" value="@filter.To?.ToString("yyyy-MM-ddTHH:mm")" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary">Filtrele</button></div></form>
+
