@@ -35,6 +35,16 @@ public sealed class AuditLog
 // Typed links preserve referential integrity; additional module FKs arrive with those modules.
 public sealed class Document : Entity
 {
+    public Guid? CompetitionId { get; set; }
+    public Competitions.Competition? Competition { get; set; }
+    public Guid? CompetitionTeamId { get; set; }
+    public Competitions.CompetitionTeam? CompetitionTeam { get; set; }
+    public Guid? MediaRequestId { get; set; }
+    public Media.MediaRequest? MediaRequest { get; set; }
+    public Guid? MediaContentVersionId { get; set; }
+    public Media.MediaContentVersion? MediaContentVersion { get; set; }
+    public Guid? MediaAlbumItemId { get; set; }
+    public Media.MediaAlbumItem? MediaAlbumItem { get; set; }
     public Guid? WorkItemId { get; set; }
     public WorkItem? WorkItem { get; set; }
     public Guid? CompanyId { get; set; }

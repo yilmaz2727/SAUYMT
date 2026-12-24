@@ -26,6 +26,9 @@ public sealed class EventInput
 
 public sealed class WorkInput
 {
+    [Display(Name="Yarışma")] public Guid? CompetitionId { get; set; }
+    [Display(Name="Yarışma takımı")] public Guid? CompetitionTeamId { get; set; }
+    [Display(Name="Medya talebi")] public Guid? MediaRequestId { get; set; }
     public Guid Id { get; set; }
     public Guid Version { get; set; }
     [Required, StringLength(180), Display(Name = "Görev başlığı")] public string Title { get; set; } = "";

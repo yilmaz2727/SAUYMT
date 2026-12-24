@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using SAUYMT.Application.Integration;
 using SAUYMT.Application.Abstractions;
 
 namespace SAUYMT.Infrastructure.Files;
@@ -7,14 +9,17 @@ namespace SAUYMT.Infrastructure.Files;
 public sealed partial class LocalFileStorage : IFileStorage
 {
     private readonly string root;
-    public LocalFileStorage(IHostEnvironment environment)
+    private readonly long videoLimit;
+    public LocalFileStorage(IHostEnvironment environment, IOptions<FileUploadOptions>? options = null)
     {
+        videoLimit = (options?.Value ?? new FileUploadOptions()).VideoLimit;
         root = Path.Combine(environment.ContentRootPath, "App_Data", "uploads");
         Directory.CreateDirectory(root);
     }
     public async Task<string> StoreAsync(Stream content, string extension, CancellationToken ct = default)
     {
-        if (extension is not ".pdf" and not ".png" and not ".jpg") throw new InvalidOperationException("Unsupported extension.");
+        if (extension is not ".pdf" and not ".png" and not ".jpg" and not ".mp4" and not ".webm") throw new InvalidOperationException("Unsupported extension.");
+        var limit = extension is ".mp4" or ".webm" ? videoLimit : 10L * 1024 * 1024;
         var key = Guid.NewGuid().ToString("N") + extension;
         try
         {
@@ -23,7 +28,7 @@ public sealed partial class LocalFileStorage : IFileStorage
             while ((read = await content.ReadAsync(buffer, ct)) != 0)
             {
                 total += read;
-                if (total > 10 * 1024 * 1024) throw new InvalidOperationException("Dosya 10 MB sınırını aşıyor.");
+                if (total > limit) throw new InvalidOperationException("Dosya izin verilen boyut sınırını aşıyor.");
                 await output.WriteAsync(buffer.AsMemory(0, read), ct);
             }
         }
@@ -37,6 +42,6 @@ public sealed partial class LocalFileStorage : IFileStorage
         if (!KeyPattern().IsMatch(key)) throw new InvalidOperationException("Invalid storage key.");
         return Path.Combine(root, key);
     }
-    [GeneratedRegex("^[a-f0-9]{32}\\.(pdf|png|jpg)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^[a-f0-9]{32}\\.(pdf|png|jpg|mp4|webm)$", RegexOptions.CultureInvariant)]
     private static partial Regex KeyPattern();
 }

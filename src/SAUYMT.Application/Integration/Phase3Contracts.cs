@@ -12,6 +12,8 @@ public interface IPhase3SourceAccess
 /// <summary>Called inside the module transaction, after its first save and before final commit.</summary>
 public interface IPhase3WorkflowHooks
 {
+    Task ValidateEventChecklistAsync(Guid eventId, SAUYMT.Domain.Events.MediaChecklistKind kind, SAUYMT.Domain.Events.ChecklistStatus status, CancellationToken ct = default);
+    Task ValidateWorkCompletionAsync(Guid workItemId, CancellationToken ct = default);
     Task MediaChangedAsync(Guid mediaRequestId,CancellationToken ct=default);
     Task CompetitionChangedAsync(Guid competitionId,Guid? teamId,CancellationToken ct=default);
 }

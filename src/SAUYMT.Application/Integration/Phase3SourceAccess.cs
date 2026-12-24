@@ -1,0 +1,48 @@
+using Microsoft.EntityFrameworkCore;
+using SAUYMT.Application.Abstractions;
+using SAUYMT.Application.Competitions;
+using SAUYMT.Application.Sponsorship;
+using SAUYMT.Domain.Common;
+
+namespace SAUYMT.Application.Integration;
+
+public sealed class Phase3SourceAccess(IClubDbContext db,IClubAccess access,CompetitionAccess competition,SponsorshipAccess sponsor) : IPhase3SourceAccess
+{
+    public async Task<Phase3SourceScope> RequireAsync(Phase3Source s,bool manage,CancellationToken ct=default)
+    {
+        if(!await db.Members.AnyAsync(x=>x.Id==access.UserId&&x.IsActive,ct))throw new AccessDeniedException();
+        if(new[]{s.EventId,s.CompetitionId,s.CompetitionTeamId,s.SponsorshipAgreementId,s.SponsorObligationId,s.AnnouncementId,s.GeneralCommitteeId}.Count(x=>x.HasValue)!=1||s.GeneralCommitteeId.HasValue!=s.GeneralTermId.HasValue)throw new BusinessRuleException("Tek bir geçerli kaynak seçin.");
+        Phase3SourceScope result;
+        if(s.EventId is {} e)
+        {
+            var x=await db.Events.SingleOrDefaultAsync(x=>x.Id==e,ct)??throw new AccessDeniedException();
+            await access.RequireAsync(x.CommitteeId,x.TermId,manage,ct);
+            if(manage&&x.IsArchived)throw new BusinessRuleException("Arşivlenmiş etkinlik değiştirilemez.");
+            result=new(x.CommitteeId,x.TermId,x.Title);
+        }
+        else if(s.CompetitionTeamId is {} t){var x=await competition.RequireTeamAsync(t,manage,ct);result=new(x.CommitteeId,x.TermId,x.Name);}
+        else if(s.CompetitionId is {} c){var x=await competition.RequireCompetitionAsync(c,manage,ct);result=new(x.CommitteeId,x.TermId,x.Title);}
+        else if(s.SponsorObligationId is {} o)
+        {
+            var x=await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).SingleOrDefaultAsync(x=>x.Id==o,ct)??throw new AccessDeniedException();
+            if(!access.IsBoard&&!await access.CanAccessAsync(x.WorkItem.CommitteeId,x.WorkItem.TermId,true,ct)&&(!manage&& !x.WorkItem.Assignments.Any(a=>a.UserId==access.UserId)||manage))throw new AccessDeniedException();
+            if(manage&&x.WorkItem.IsArchived)throw new BusinessRuleException("Arşivlenmiş yükümlülük değiştirilemez.");
+            result=new(x.WorkItem.CommitteeId,x.WorkItem.TermId,x.WorkItem.Title);
+        }
+        else if(s.SponsorshipAgreementId is {} a)
+        {
+            var x=await db.SponsorshipAgreements.Include(x=>x.Opportunity).SingleOrDefaultAsync(x=>x.Id==a,ct)??throw new AccessDeniedException();
+            await sponsor.OpportunityAsync(x.OpportunityId,manage,ct);result=new(x.Opportunity.CommitteeId,x.Opportunity.TermId,x.Opportunity.Title);
+        }
+        else if(s.AnnouncementId is {} n)
+        {
+            var x=await db.Announcements.SingleOrDefaultAsync(x=>x.Id==n,ct)??throw new AccessDeniedException();
+            if(!access.IsBoard)throw new AccessDeniedException();
+            var committee=await db.Committees.Where(x=>x.IsMedia&&x.IsActive).Select(x=>x.Id).SingleOrDefaultAsync(ct);
+            if(committee==Guid.Empty)throw new BusinessRuleException("Medya yönlendirme komitesini seçin.");result=new(committee,x.TermId,x.Title);
+        }
+        else{await access.RequireAsync(s.GeneralCommitteeId!.Value,s.GeneralTermId!.Value,manage,ct);result=new(s.GeneralCommitteeId.Value,s.GeneralTermId.Value,"Genel içerik");}
+        if(manage&&(!await db.Terms.AnyAsync(x=>x.Id==result.TermId&&!x.IsArchived,ct)||!await db.Committees.AnyAsync(x=>x.Id==result.CommitteeId&&x.IsActive,ct)))throw new BusinessRuleException("Kaynak komitesi ve dönem düzenlemeye açık olmalıdır.");
+        return result;
+    }
+}

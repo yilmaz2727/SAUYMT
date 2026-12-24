@@ -7,10 +7,11 @@ using SAUYMT.Domain.Events;
 using SAUYMT.Domain.Tasks;
 using SAUYMT.Domain.Operations;
 using SAUYMT.Application.Sponsorship;
+using SAUYMT.Application.Integration;
 
 namespace SAUYMT.Application.Operations;
 
-public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimeProvider clock, INotificationPush push, IEventSponsorshipSync? sponsorship = null)
+public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimeProvider clock, INotificationPush push, IEventSponsorshipSync? sponsorship = null, Phase3WorkAccess? workAccess = null,IPhase3WorkflowHooks? workflows=null)
 {
     public async Task<Guid> SaveEventAsync(EventInput input, CancellationToken ct = default)
     {
@@ -21,7 +22,7 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
             await RequireOpenAsync(input.CommitteeId, input.TermId, ct);
             entity = new() { CommitteeId = input.CommitteeId, TermId = input.TermId };
             db.Events.Add(entity);
-            entity.Checklist = ChecklistProgress.Defaults.Select(title => new EventChecklistItem { Title = title, IsSponsorship = title == "Sponsor bulundu" }).ToList();
+            entity.Checklist = ChecklistProgress.Defaults.Select(title => new EventChecklistItem { Title = title, IsSponsorship = title == "Sponsor bulundu", MediaKind=title switch {"Afiş hazırlandı"=>MediaChecklistKind.PosterApproved,"Sosyal medya duyurusu yapıldı"=>MediaChecklistKind.AnnouncementPublished,"Sertifikalar hazırlandı"=>MediaChecklistKind.CertificatesApproved,_=>null} }).ToList();
         }
         else
         {
@@ -60,6 +61,7 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
             await db.ChecklistItems.SingleAsync(x => x.Id == input.Id && x.EventId == parent.Id, ct);
         if (input.Id != Guid.Empty) MatchVersion(item, input.Version); else db.ChecklistItems.Add(item);
         if(item.IsSponsorship&&sponsorship!=null)await sponsorship.ValidateChecklistAsync(parent.Id,input.Status,ct);
+        if(item.MediaKind is {} kind&&workflows!=null)await workflows.ValidateEventChecklistAsync(parent.Id,kind,input.Status,ct);
         if (input.ResponsibleId.HasValue) await RequireMemberAsync(input.ResponsibleId.Value, parent.CommitteeId, parent.TermId, ct);
         if (parent.Status == EventStatus.Ready && input.IsRequired && input.Status == ChecklistStatus.Pending)
             throw new BusinessRuleException("Hazır etkinlikte zorunlu bir maddeyi açmadan önce etkinlik durumunu değiştirin.");
@@ -77,7 +79,15 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
         Validate(input);
         var item = input.Id == Guid.Empty ? new WorkItem { CommitteeId = input.CommitteeId, TermId = input.TermId } :
             await db.WorkItems.Include(x => x.Assignments).SingleAsync(x => x.Id == input.Id, ct);
-        await RequireOpenAsync(item.CommitteeId, item.TermId, ct);
+        if(workAccess!=null)
+        {
+            await workAccess.ValidateSourceAsync(item,input.CompetitionId,input.CompetitionTeamId,input.MediaRequestId,input.EventId,ct);
+            if(input.Id!=Guid.Empty&&(input.CompetitionId!=item.CompetitionId||input.CompetitionTeamId!=item.CompetitionTeamId||input.MediaRequestId!=item.MediaRequestId))throw new BusinessRuleException("Görevin kaynağı değiştirilemez.");
+            item.CompetitionId=input.CompetitionId;item.CompetitionTeamId=input.CompetitionTeamId;item.MediaRequestId=input.MediaRequestId;
+            await workAccess.RequireManageAsync(item,ct);await CheckOpenAsync(item.TermId,ct);
+            if(!await db.Committees.AnyAsync(x=>x.Id==item.CommitteeId&&x.IsActive,ct))throw new BusinessRuleException("Komite aktif olmalıdır.");
+        }
+        else await RequireOpenAsync(item.CommitteeId, item.TermId, ct);
         if (input.Id != Guid.Empty)
         {
             MatchVersion(item, input.Version);
@@ -89,7 +99,7 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
             throw new BusinessRuleException("Etkinlik aynı komite ve döneme ait olmalıdır.");
         var users = input.AssigneeIds.Distinct().ToArray();
         if (users.Length == 0) throw new BusinessRuleException("En az bir sorumlu üye seçin.");
-        foreach (var user in users) await RequireMemberAsync(user, item.CommitteeId, item.TermId, ct);
+        foreach (var user in users) { if(workAccess!=null)await workAccess.RequireAssigneeAsync(item,user,ct);else await RequireMemberAsync(user, item.CommitteeId, item.TermId, ct); }
         var added = users.Except(item.Assignments.Select(x => x.UserId)).ToArray();
         item.Assignments.RemoveAll(x => !users.Contains(x.UserId));
         foreach (var user in added)
@@ -112,13 +122,14 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
     {
         if (!Enum.IsDefined(status)) throw new BusinessRuleException("Geçersiz durum.");
         var item = await db.WorkItems.Include(x => x.Assignments).SingleAsync(x => x.Id == id, ct);
-        await access.RequireAsync(item.CommitteeId, item.TermId, false, ct);
-        if (!await access.CanAccessAsync(item.CommitteeId, item.TermId, true, ct) && !item.Assignments.Any(x => x.UserId == access.UserId))
+        if(workAccess!=null)await workAccess.RequireReadAsync(item,ct);else await access.RequireAsync(item.CommitteeId, item.TermId, false, ct);
+        if (!(workAccess!=null?await workAccess.CanManageAsync(item,ct):await access.CanAccessAsync(item.CommitteeId, item.TermId, true, ct)) && !item.Assignments.Any(x => x.UserId == access.UserId))
             throw new AccessDeniedException();
         await CheckOpenAsync(item.TermId, ct);
         if (item.IsArchived) throw new BusinessRuleException("Arşivlenmiş görev değiştirilemez.");
         MatchVersion(item, version);
         if (item.Status == status) return;
+        if(status==WorkStatus.Completed&&workflows!=null)await workflows.ValidateWorkCompletionAsync(item.Id,ct);
         db.WorkHistory.Add(new() { WorkItemId = id, Previous = item.Status, Current = status });
         item.Status = status; item.CompletedAt = status == WorkStatus.Completed ? clock.GetUtcNow() : null;
         await db.SaveChangesAsync(ct);
@@ -137,7 +148,7 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
     public async Task ArchiveWorkAsync(Guid id, Guid version, CancellationToken ct = default)
     {
         var entity = await db.WorkItems.SingleAsync(x => x.Id == id, ct);
-        await RequireOpenAsync(entity.CommitteeId, entity.TermId, ct); MatchVersion(entity, version);
+        if(workAccess!=null){await workAccess.RequireManageAsync(entity,ct);await CheckOpenAsync(entity.TermId,ct);}else await RequireOpenAsync(entity.CommitteeId, entity.TermId, ct); MatchVersion(entity, version);
         entity.IsArchived = true; await db.SaveChangesAsync(ct);
     }
 

@@ -23,6 +23,8 @@ public enum ChecklistStatus
     [Display(Name = "Uygulanamaz")] NotApplicable
 }
 
+public enum MediaChecklistKind { PosterApproved, AnnouncementPublished, CertificatesApproved }
+
 public sealed class ClubEvent : Entity
 {
     public Guid TermId { get; set; }
@@ -48,6 +50,7 @@ public sealed class ClubEvent : Entity
 
 public sealed class EventChecklistItem : Entity
 {
+    public MediaChecklistKind? MediaKind { get; set; }
     public bool IsSponsorship { get; set; }
     public Guid EventId { get; set; }
     public ClubEvent Event { get; set; } = null!;
