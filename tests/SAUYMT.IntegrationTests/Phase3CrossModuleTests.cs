@@ -283,5 +283,18 @@ public sealed class Phase3CrossModuleTests(ClubFixture fixture)
         Assert.False(await db.Memberships.AnyAsync(x=>x.UserId==fixture.Outsider&&x.CommitteeId==fixture.CommitteeA));
         Assert.False(string.IsNullOrEmpty(await ClubFixture.TokenAsync(client,"/Work/Edit?id="+id)));
     }
+    [Fact]public async Task Http_typed_media_request_derives_scope_when_general_scope_form_fields_are_blank()
+    {
+        await using var db=fixture.OpenDb();await Routing(db);var eventId=await fixture.Operations(db).SaveEventAsync(fixture.EventInput());using var client=await fixture.LoginAsync("leader");
+        var token=await ClubFixture.TokenAsync(client,"/Media/RequestEdit?eventId="+eventId);
+        var response=await client.PostAsync("/Media/SaveRequest",new FormUrlEncodedContent(new Dictionary<string,string>
+        {
+            ["__RequestVerificationToken"]=token,["EventId"]=eventId.ToString(),["SourceCommitteeId"]="",["TermId"]="",
+            ["OperationKey"]=Guid.NewGuid().ToString(),["Title"]="QA HTTP typed event design",["Description"]="",["Format"]="",["Audience"]="",
+            ["RequiredInformation"]="",["References"]="",["LogoRequirements"]="",["ContentType"]="Poster",["Priority"]="2",["IsRequired"]="true"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());
+        var request=await db.MediaRequests.SingleAsync(x=>x.Id==id);Assert.Equal(eventId,request.EventId);Assert.Equal(fixture.CommitteeA,request.SourceCommitteeId);Assert.Equal(fixture.Term,request.TermId);Assert.Equal(fixture.MediaCommittee,request.CommitteeId);Assert.Equal("",request.Description);
+    }
     private sealed class NoPush:INotificationPush{public Task SendAsync(Guid userId,CancellationToken ct=default)=>Task.CompletedTask;}
 }
