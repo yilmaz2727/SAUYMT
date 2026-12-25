@@ -5,7 +5,7 @@ using SAUYMT.Domain.Events;
 namespace SAUYMT.Domain.Media;
 public enum MediaStage { [Display(Name="Yeni talep")] New, [Display(Name="İnceleniyor")] Reviewing, [Display(Name="Sorumlu atandı")] Assigned, [Display(Name="Tasarlanıyor")] Designing, [Display(Name="İnceleme bekliyor")] PendingReview, [Display(Name="Revizyon gerekli")] Revision, [Display(Name="Onaylandı")] Approved, [Display(Name="Paylaşım planlandı")] Scheduled, [Display(Name="Paylaşıldı")] Published, [Display(Name="İptal edildi")] Cancelled }
 public enum MediaContentType { [Display(Name="Etkinlik afişi")] Poster, [Display(Name="Instagram gönderisi")] InstagramPost, [Display(Name="Instagram hikâyesi")] InstagramStory, [Display(Name="LinkedIn gönderisi")] LinkedInPost, [Display(Name="Video / Reels")] Video, [Display(Name="Sertifika")] Certificate, [Display(Name="Duyuru")] Announcement, [Display(Name="Sunum")] Presentation, [Display(Name="Sponsor tanıtımı")] SponsorPromotion, [Display(Name="Etkinlik sonrası paylaşım")] AfterEvent, [Display(Name="Fotoğraf / video düzenleme")] Editing, [Display(Name="Diğer")] Other }
-public enum MediaReviewStatus { Draft, Pending, RevisionRequested, Approved, AwaitingBoard }
+public enum MediaReviewStatus { [Display(Name="Taslak")] Draft, [Display(Name="İnceleme bekliyor")] Pending, [Display(Name="Revizyon istendi")] RevisionRequested, [Display(Name="Onaylandı")] Approved, [Display(Name="Yönetim onayı bekliyor")] AwaitingBoard }
 public enum MediaReviewDecision { [Display(Name="Yorum")] Comment, [Display(Name="Revizyon iste")] RequestRevision, [Display(Name="Onayla")] Approve, [Display(Name="Yönetim onayı")] BoardApprove }
 public enum PublishingPlatform { Instagram, LinkedIn, X, YouTube, [Display(Name="Kulüp web sitesi")] Website, [Display(Name="WhatsApp duyuru grubu")] WhatsApp, [Display(Name="Diğer")] Other }
 public enum PublishingStatus { [Display(Name="Taslak")] Draft, [Display(Name="Planlandı")] Scheduled, [Display(Name="Paylaşılmayı bekliyor")] AwaitingPublication, [Display(Name="Paylaşıldı")] Published, [Display(Name="Ertelendi")] Postponed, [Display(Name="İptal edildi")] Cancelled }
@@ -75,4 +75,5 @@ public sealed class MediaAlbumItem : Entity {
  public DateTimeOffset? CapturedAt {get;set;} public Guid UploadedById {get;set;}
  public MemberProfile UploadedBy {get;set;}=null!; public PublicationEligibility PublicationEligibility {get;set;}
 }
+
 

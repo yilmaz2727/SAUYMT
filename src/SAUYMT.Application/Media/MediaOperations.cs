@@ -42,7 +42,7 @@ public sealed class MediaOperations(IMediaDbContext db,IClubAccess access,MediaA
    if(existing!=null) {await permissions.RequireRequestAsync(existing.Id,false,ct);return existing.Id;}
    var destination=await db.Committees.Where(c=>c.IsMedia&&c.IsActive).Select(c=>c.Id).SingleOrDefaultAsync(ct);
    if(destination==Guid.Empty)throw new BusinessRuleException("Aktif medya komitesi yapılandırılmalıdır.");
-   if(!await db.Terms.AnyAsync(t=>t.Id==scope.TermId&&!t.IsArchived,ct))throw new BusinessRuleException("Arşivlenmiş dönem değiştirilemez.");
+ 
    x=new(){CommitteeId=destination,SourceCommitteeId=scope.CommitteeId,TermId=scope.TermId,RequestedById=access.UserId,
     EventId=input.EventId,CompetitionId=input.CompetitionId,CompetitionTeamId=input.CompetitionTeamId,
     SponsorshipAgreementId=input.SponsorshipAgreementId,SponsorObligationId=input.SponsorObligationId,AnnouncementId=input.AnnouncementId,OperationKey=input.OperationKey};
@@ -147,8 +147,8 @@ public sealed class MediaOperations(IMediaDbContext db,IClubAccess access,MediaA
   x.UpdatedAt=clock.GetUtcNow();await SaveAsync(x,ct);await tx.CommitAsync(ct);return plan.Id;
  }
  public async Task<Guid> AddAlbumAsync(MediaAlbumInput input,CancellationToken ct=default) {
-  Validate(input);var scope=await sources.RequireAsync(new(EventId:input.EventId),true,ct);
-  if(!await db.Terms.AnyAsync(t=>t.Id==scope.TermId&&!t.IsArchived,ct))throw new BusinessRuleException("Arşivlenmiş dönem değiştirilemez.");
+  Validate(input);await permissions.RequireAlbumCreationAsync(input.EventId,ct);
+
   var x=new MediaAlbum{EventId=input.EventId,Title=Text(input.Title),Description=Text(input.Description)};db.MediaAlbums.Add(x);await db.SaveChangesAsync(ct);return x.Id;
  }
  public async Task<Guid> AddAlbumItemAsync(MediaAlbumItemInput input,CancellationToken ct=default) {
@@ -158,4 +158,6 @@ public sealed class MediaOperations(IMediaDbContext db,IClubAccess access,MediaA
   db.MediaAlbumItems.Add(x);album.UpdatedAt=clock.GetUtcNow();await db.SaveChangesAsync(ct);return x.Id;
  }
 }
+
+
 

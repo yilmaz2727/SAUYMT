@@ -30,7 +30,7 @@ public sealed class MediaController(IMediaDbContext db,IClubAccess access,MediaA
  public async Task<IActionResult> Details(Guid id,CancellationToken ct) {
   var x=await permissions.RequireRequestAsync(id,false,ct);await OptionsAsync(x,ct);
   ViewBag.CanManage=await permissions.CanManageAsync(x,ct)&&!x.IsArchived&&!await db.Terms.AnyAsync(t=>t.Id==x.TermId&&t.IsArchived,ct);
-  ViewBag.CanDesign=(bool)ViewBag.CanManage||x.Assignments.Any(a=>a.UserId==access.UserId);
+  ViewBag.CanDesign=await permissions.CanDesignAsync(x,ct)&&!x.IsArchived&&!await db.Terms.AnyAsync(t=>t.Id==x.TermId&&t.IsArchived,ct);
   var reviewer=false;try {await permissions.RequireReviewerAsync(id,ct);reviewer=true;}catch(AccessDeniedException){}catch(SAUYMT.Domain.Common.BusinessRuleException){}
   ViewBag.CanReview=reviewer;ViewBag.IsBoard=access.IsBoard;
   ViewBag.Versions=await db.MediaContentVersions.Include(v=>v.UploadedBy).Include(v=>v.Reviews).ThenInclude(r=>r.Reviewer).Where(v=>v.MediaRequestId==id).OrderByDescending(v=>v.Number).ToListAsync(ct);
@@ -77,7 +77,7 @@ public sealed class MediaController(IMediaDbContext db,IClubAccess access,MediaA
  }
  public async Task<IActionResult> Albums(CancellationToken ct) {
   var eventIds=access.VisibleEvents().Select(e=>e.Id);var terms=db.Memberships.Where(m=>m.UserId==access.UserId&&m.Committee.IsMedia).Select(m=>m.TermId);
-  await OptionsAsync(null,ct);return View(await db.MediaAlbums.Include(a=>a.Event).Where(a=>access.IsBoard||eventIds.Contains(a.EventId)||terms.Contains(a.Event.TermId)).OrderByDescending(a=>a.CreatedAt).Take(100).ToListAsync(ct));
+  await OptionsAsync(null,ct);var mediaManagedTerms=db.Memberships.Where(m=>m.UserId==access.UserId&&m.IsLeader&&m.Committee.IsMedia&&m.Committee.IsActive).Select(m=>m.TermId);ViewBag.Events=new SelectList(await db.Events.Where(e=>!e.IsArchived&&(access.IsBoard||eventIds.Contains(e.Id)||mediaManagedTerms.Contains(e.TermId))).Select(e=>new{e.Id,e.Title}).ToListAsync(ct),"Id","Title");return View(await db.MediaAlbums.Include(a=>a.Event).Where(a=>access.IsBoard||eventIds.Contains(a.EventId)||terms.Contains(a.Event.TermId)).OrderByDescending(a=>a.CreatedAt).Take(100).ToListAsync(ct));
  }
  [HttpPost] public async Task<IActionResult> AddAlbum(MediaAlbumInput input,CancellationToken ct) {if(!ModelState.IsValid)return BadRequest();var id=await operations.AddAlbumAsync(input,ct);return RedirectToAction(nameof(Album),new{id});}
  public async Task<IActionResult> Album(Guid id,CancellationToken ct) {
@@ -88,4 +88,6 @@ public sealed class MediaController(IMediaDbContext db,IClubAccess access,MediaA
  }
  [HttpPost] public async Task<IActionResult> AddAlbumItem(MediaAlbumItemInput input,CancellationToken ct) {if(!ModelState.IsValid)return BadRequest();await operations.AddAlbumItemAsync(input,ct);return RedirectToAction(nameof(Album),new{id=input.AlbumId});}
 }
+
+
 
