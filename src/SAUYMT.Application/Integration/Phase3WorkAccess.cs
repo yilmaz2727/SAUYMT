@@ -29,6 +29,21 @@ public sealed class Phase3WorkAccess(IClubDbContext db,ICompetitionDbContext com
         if(item.CompetitionId is {} c)await competition.RequireCompetitionAsync(c,true,ct);
         if(item.MediaRequestId is {} r)await media.RequireRequestAsync(r,true,ct);
     }
+    public async Task RequireOpenSourceAsync(WorkItem item,CancellationToken ct=default)
+    {
+        if(!await db.Committees.AnyAsync(x=>x.Id==item.CommitteeId&&x.IsActive,ct))throw new BusinessRuleException("Kaynak komitesi aktif olmalıdır.");
+        if(item.CompetitionTeamId is {} t)
+        {
+            var team=await competition.RequireTeamAsync(t,false,ct);
+            if(team.IsArchived||team.Competition.IsArchived)throw new BusinessRuleException("Arşivlenmiş takımın görevleri değiştirilemez.");
+        }
+        if(item.CompetitionId is {} c)
+        {
+            var contest=await competition.RequireCompetitionAsync(c,false,ct);
+            if(contest.IsArchived)throw new BusinessRuleException("Arşivlenmiş yarışmanın görevleri değiştirilemez.");
+        }
+        if(item.MediaRequestId is {} r){var request=await media.RequireRequestAsync(r,false,ct);await media.OpenAsync(request,ct);}
+    }
     public async Task ValidateSourceAsync(WorkItem item,Guid? competitionId,Guid? teamId,Guid? mediaId,Guid? eventId,CancellationToken ct)
     {
         if(new[]{competitionId,teamId,mediaId,eventId,item.SponsorshipRequestId,item.SponsorshipOpportunityId}.Count(x=>x.HasValue)>1)throw new BusinessRuleException("Görev için tek bir kaynak seçin.");

@@ -181,7 +181,14 @@ public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,Sp
     public async Task<IActionResult> Obligations(CancellationToken ct)
     {
         var visible=access.VisibleWork().Select(x=>x.Id);var opportunities=permissions.Opportunities().Select(x=>x.Id);
-        return View(await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Committee).Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).Where(x=>visible.Contains(x.WorkItemId)||opportunities.Contains(x.Agreement.OpportunityId)).OrderBy(x=>x.WorkItem.DueAt).ToListAsync(ct));
+        var rows=await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Committee).Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).Where(x=>visible.Contains(x.WorkItemId)||opportunities.Contains(x.Agreement.OpportunityId)).OrderBy(x=>x.WorkItem.DueAt).ToListAsync(ct);
+        var ids=rows.Select(x=>x.Id).ToArray();
+        var media=await db.MediaRequests.Where(x=>x.SponsorObligationId!=null&&ids.Contains(x.SponsorObligationId.Value)&&!x.IsArchived).Select(x=>new{ObligationId=x.SponsorObligationId!.Value,Summary=new EventMediaSummary(x.Id,x.Title,x.ContentType,x.Stage,x.DueAt,x.ApprovedVersionId!=null,x.PublishingPlans.Count(p=>p.Status==Domain.Media.PublishingStatus.Published))}).ToListAsync(ct);
+        ViewBag.MediaProgress=media.GroupBy(x=>x.ObligationId).ToDictionary(x=>x.Key,x=>x.Select(y=>y.Summary).ToList());
+        var creators=new HashSet<Guid>();
+        foreach(var row in rows)try{await sources.RequireAsync(new(SponsorObligationId:row.Id),true,ct);creators.Add(row.Id);}catch(AccessDeniedException){}catch(BusinessRuleException){}
+        ViewBag.MediaCreators=creators;
+        return View(rows);
     }
     [HttpPost] public async Task<IActionResult> ObligationEvidence(Guid id,Guid version,string? evidence,CancellationToken ct)
     {

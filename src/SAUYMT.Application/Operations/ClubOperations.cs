@@ -126,6 +126,7 @@ public sealed class ClubOperations(IClubDbContext db, IClubAccess access, TimePr
         if (!(workAccess!=null?await workAccess.CanManageAsync(item,ct):await access.CanAccessAsync(item.CommitteeId, item.TermId, true, ct)) && !item.Assignments.Any(x => x.UserId == access.UserId))
             throw new AccessDeniedException();
         await CheckOpenAsync(item.TermId, ct);
+        if(workAccess!=null)await workAccess.RequireOpenSourceAsync(item,ct);
         if (item.IsArchived) throw new BusinessRuleException("Arşivlenmiş görev değiştirilemez.");
         MatchVersion(item, version);
         if (item.Status == status) return;
