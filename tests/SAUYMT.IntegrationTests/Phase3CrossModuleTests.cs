@@ -268,5 +268,20 @@ public sealed class Phase3CrossModuleTests(ClubFixture fixture)
         var response=await client.PostAsync("/Competition/TeamEdit",new FormUrlEncodedContent(fields));Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
         var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());var entity=await db.CompetitionTeams.SingleAsync(x=>x.Id==id);Assert.Equal("",entity.ProjectDescription);Assert.Equal("",entity.PreparationNotes);
     }
+    [Fact]public async Task Http_team_captain_can_open_create_and_reopen_shared_task_form()
+    {
+        await using var db=fixture.OpenDb();var team=await Team(db);using var client=await fixture.LoginAsync("outsider");
+        var token=await ClubFixture.TokenAsync(client,"/Work/Edit?competitionTeamId="+team.Id);
+        var response=await client.PostAsync("/Work/Edit",new FormUrlEncodedContent(new Dictionary<string,string>
+        {
+            ["__RequestVerificationToken"]=token,["Title"]="QA HTTP team preparation",["Description"]="",
+            ["CompetitionTeamId"]=team.Id.ToString(),["CommitteeId"]=team.CommitteeId.ToString(),["TermId"]=team.TermId.ToString(),
+            ["AssigneeIds"]=fixture.MediaOther.ToString(),["Priority"]="Normal",["DueAt"]=DateTime.Today.AddDays(1).AddHours(18).ToString("yyyy-MM-ddTHH:mm",System.Globalization.CultureInfo.InvariantCulture)
+        }));
+        Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());
+        var task=await db.WorkItems.Include(x=>x.Assignments).SingleAsync(x=>x.Id==id);Assert.Equal(team.Id,task.CompetitionTeamId);Assert.Equal("",task.Description);Assert.Equal(fixture.MediaOther,Assert.Single(task.Assignments).UserId);
+        Assert.False(await db.Memberships.AnyAsync(x=>x.UserId==fixture.Outsider&&x.CommitteeId==fixture.CommitteeA));
+        Assert.False(string.IsNullOrEmpty(await ClubFixture.TokenAsync(client,"/Work/Edit?id="+id)));
+    }
     private sealed class NoPush:INotificationPush{public Task SendAsync(Guid userId,CancellationToken ct=default)=>Task.CompletedTask;}
 }
