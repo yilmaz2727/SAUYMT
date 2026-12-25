@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SAUYMT.Application.Abstractions;
 using SAUYMT.Application.Common;
 using SAUYMT.Domain.Media;
@@ -18,7 +18,7 @@ public sealed class MediaQueries(IMediaDbContext db,MediaAccess permissions,Time
   if(filter.Stage.HasValue)q=q.Where(x=>x.Stage==filter.Stage);
   if(filter.ContentType.HasValue)q=q.Where(x=>x.ContentType==filter.ContentType);
   if(filter.ResponsibleId.HasValue)q=q.Where(x=>x.Assignments.Any(a=>a.UserId==filter.ResponsibleId));
-  if(!string.IsNullOrWhiteSpace(filter.Q)){var s=filter.Q.Trim().ToUpper();q=q.Where(x=>x.Title.ToUpper().Contains(s));}
+  if(!string.IsNullOrWhiteSpace(filter.Q)){var s=filter.Q.Trim().ToUpperInvariant();q=q.Where(x=>x.Title.ToUpper().Contains(s));}
   if(filter.From.HasValue){var from=ClubTime.ToUtc(filter.From.Value);q=q.Where(x=>x.DueAt>=from);}
   if(filter.To.HasValue){var to=ClubTime.ToUtc(filter.To.Value);q=q.Where(x=>x.DueAt<=to);}
   return q;

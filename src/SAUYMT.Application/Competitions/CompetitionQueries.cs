@@ -11,7 +11,7 @@ public sealed class CompetitionQueries(ICompetitionDbContext db,CompetitionAcces
     {
         var q=permissions.Competitions().Where(x=>x.IsArchived==filter.Archived);
         if(filter.TermId.HasValue)q=q.Where(x=>x.TermId==filter.TermId);if(filter.CategoryId.HasValue)q=q.Where(x=>x.CategoryId==filter.CategoryId);if(filter.Status.HasValue)q=q.Where(x=>x.Status==filter.Status);if(filter.OwnerId.HasValue)q=q.Where(x=>x.ResearchOwnerId==filter.OwnerId);
-        if(!string.IsNullOrWhiteSpace(filter.Q)){var text=filter.Q.Trim().ToUpper();q=q.Where(x=>x.Title.ToUpper().Contains(text)||x.Organizer.ToUpper().Contains(text));}
+        if(!string.IsNullOrWhiteSpace(filter.Q)){var text=filter.Q.Trim().ToUpperInvariant();q=q.Where(x=>x.Title.ToUpper().Contains(text)||x.Organizer.ToUpper().Contains(text));}
         if(filter.From.HasValue){var from=ClubTime.ToUtc(filter.From.Value);q=q.Where(x=>x.ApplicationDeadline>=from);}if(filter.To.HasValue){var to=ClubTime.ToUtc(filter.To.Value);q=q.Where(x=>x.ApplicationDeadline<=to);}return q;
     }
     public async Task<CompetitionDashboard> DashboardAsync(CompetitionFilter filter,CancellationToken ct=default)
@@ -24,7 +24,7 @@ public sealed class CompetitionQueries(ICompetitionDbContext db,CompetitionAcces
     public async Task<List<CompetitionOpeningCard>> OpeningsAsync(string? q,Guid? termId,int page,CancellationToken ct=default)
     {
         await permissions.RequireActiveAsync(ct);var now=clock.GetUtcNow();var query=db.CompetitionTeamOpenings.Where(x=>x.Status==TeamOpeningStatus.Open&&(x.Deadline==null||x.Deadline>=now)&&!x.Team.IsArchived&&!x.Team.Competition.IsArchived&&!x.Team.Competition.Term.IsArchived&&x.Team.Competition.Committee.IsActive);
-        if(termId.HasValue)query=query.Where(x=>x.Team.TermId==termId);if(!string.IsNullOrWhiteSpace(q)){var text=q.ToUpper();query=query.Where(x=>x.Role.ToUpper().Contains(text)||x.Skills.ToUpper().Contains(text)||x.Team.Name.ToUpper().Contains(text));}
+        if(termId.HasValue)query=query.Where(x=>x.Team.TermId==termId);if(!string.IsNullOrWhiteSpace(q)){var text=q.ToUpperInvariant();query=query.Where(x=>x.Role.ToUpper().Contains(text)||x.Skills.ToUpper().Contains(text)||x.Team.Name.ToUpper().Contains(text));}
         return await query.OrderBy(x=>x.Deadline).ThenBy(x=>x.Id).Skip((Math.Max(1,page)-1)*20).Take(20).Select(x=>new CompetitionOpeningCard(x.Id,x.TeamId,x.Team.Name,x.Team.Competition.Title,x.Role,x.Skills,x.Description,x.Seats,x.Applications.Count(a=>a.Status==TeamApplicationStatus.Accepted),x.Deadline)).ToListAsync(ct);
     }
 }
