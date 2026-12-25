@@ -74,7 +74,7 @@ public sealed class WorkController(ClubDbContext database, IClubAccess permissio
             var team=await db.CompetitionTeams.Include(x=>x.Members).SingleAsync(x=>x.Id==teamId,ct);
             await workAccess.RequireManageAsync(new WorkItem{CompetitionTeamId=teamId,CommitteeId=team.CommitteeId,TermId=team.TermId},ct);
             ViewBag.Committees=new SelectList(await db.Committees.Where(x=>x.Id==team.CommitteeId).ToListAsync(ct),"Id","Name");
-            ViewBag.Members=new SelectList(await db.Members.Where(x=>x.IsActive&&(x.Id==team.CaptainId||team.Members.Where(m=>m.IsActive).Select(m=>m.UserId).Contains(x.Id))).Select(x=>new{x.Id,Name=x.FirstName+" "+x.LastName}).ToListAsync(ct),"Id","Name");
+            ViewBag.Members=new SelectList(await db.Members.Where(x=>x.IsActive&&(x.Id==team.CaptainId||db.CompetitionTeamMembers.Any(m=>m.TeamId==teamId&&m.IsActive&&m.UserId==x.Id))).Select(x=>new{x.Id,Name=x.FirstName+" "+x.LastName}).ToListAsync(ct),"Id","Name");
         }
     }
 }
