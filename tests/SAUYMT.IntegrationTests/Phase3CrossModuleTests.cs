@@ -296,5 +296,15 @@ public sealed class Phase3CrossModuleTests(ClubFixture fixture)
         Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());
         var request=await db.MediaRequests.SingleAsync(x=>x.Id==id);Assert.Equal(eventId,request.EventId);Assert.Equal(fixture.CommitteeA,request.SourceCommitteeId);Assert.Equal(fixture.Term,request.TermId);Assert.Equal(fixture.MediaCommittee,request.CommitteeId);Assert.Equal("",request.Description);
     }
+    [Fact]public async Task Http_Turkish_culture_search_keeps_ASCII_i_titles_visible_in_media_and_competition()
+    {
+        await using var db=fixture.OpenDb();var team=await Team(db);var e=await fixture.Operations(db).SaveEventAsync(fixture.EventInput());var request=await Request(db,e);
+        request.Title="Fictional Kanban QA "+Guid.NewGuid().ToString("N");team.Competition.Title="Fictional Competition QA "+Guid.NewGuid().ToString("N");await db.SaveChangesAsync();
+        using var client=await fixture.LoginAsync("leader");client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("tr-TR");
+        var media=await client.GetAsync("/Media/Board?q="+Uri.EscapeDataString(request.Title));Assert.Equal(HttpStatusCode.OK,media.StatusCode);
+        Assert.Contains("href=\"/Media/Details/"+request.Id+"\"",await media.Content.ReadAsStringAsync());
+        var competitions=await client.GetAsync("/Competition/List?q="+Uri.EscapeDataString(team.Competition.Title));Assert.Equal(HttpStatusCode.OK,competitions.StatusCode);
+        Assert.Contains("href=\"/Competition/Details/"+team.CompetitionId+"\"",await competitions.Content.ReadAsStringAsync());
+    }
     private sealed class NoPush:INotificationPush{public Task SendAsync(Guid userId,CancellationToken ct=default)=>Task.CompletedTask;}
 }
