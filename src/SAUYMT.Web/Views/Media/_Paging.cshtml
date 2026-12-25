@@ -1,0 +1,9 @@
+@model PagedList<MediaRequest>
+@{
+    MediaFilter filter=ViewBag.Filter;
+    string? PageUrl(int page)=>Url.Action(ViewContext.RouteData.Values["action"]?.ToString(),new{page,filter.Q,filter.TermId,filter.Stage,filter.ContentType,filter.ResponsibleId,filter.Archived,From=filter.From?.ToString("s"),To=filter.To?.ToString("s")});
+}
+<div class="d-flex gap-3 my-4"><span>Sayfa @Model.Page / @Model.PageCount · @Model.Total kayıt</span>
+@if(Model.Page>1){<a href="@PageUrl(Model.Page-1)">Önceki</a>}
+@if(Model.Page<Model.PageCount){<a href="@PageUrl(Model.Page+1)">Sonraki</a>}
+</div>

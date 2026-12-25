@@ -4,5 +4,5 @@
 <div class="panel table-responsive"><table class="table"><thead><tr><th>Talep</th><th>Tür</th><th>Durum</th><th>Teslim</th></tr></thead><tbody>
 @foreach(var x in Model.Items){<tr><td><a asp-action="Details" asp-route-id="@x.Id">@x.Title</a></td><td>@x.ContentType.Label()</td><td>@x.Stage.Label()</td><td>@(x.DueAt.HasValue?Ui.Date(x.DueAt.Value):"Açıklanmadı")</td></tr>}
 </tbody></table>@if(Model.Total==0){<p class="p-4">Bu filtrelerle talep bulunamadı.</p>}</div>
-<div class="d-flex gap-3 my-4"><span>Sayfa @Model.Page / @Model.PageCount · @Model.Total kayıt</span>@if(Model.Page>1){<a href="@Url.Action("Requests",new{page=Model.Page-1,Q=Model.Query,TermId=((MediaFilter)ViewBag.Filter).TermId,Stage=((MediaFilter)ViewBag.Filter).Stage})">Önceki</a>}@if(Model.Page<Model.PageCount){<a href="@Url.Action("Requests",new{page=Model.Page+1,Q=Model.Query,TermId=((MediaFilter)ViewBag.Filter).TermId,Stage=((MediaFilter)ViewBag.Filter).Stage})">Sonraki</a>}</div>
+<partial name="_Paging" model="Model"/>
 
