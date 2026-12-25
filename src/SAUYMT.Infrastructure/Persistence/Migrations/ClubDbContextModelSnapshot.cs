@@ -286,7 +286,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "Status", "ApplicationDeadline");
 
-                    b.ToTable("Competitions", t =>
+                    b.ToTable("Competitions", null, t =>
                         {
                             t.HasCheckConstraint("CK_Competition_Dates", "(\"ApplicationOpensAt\" IS NULL OR \"ApplicationDeadline\" IS NULL OR \"ApplicationDeadline\" >= \"ApplicationOpensAt\") AND (\"StartsAt\" IS NULL OR \"EndsAt\" IS NULL OR \"EndsAt\" >= \"StartsAt\") AND (\"ResultAt\" IS NULL OR \"EndsAt\" IS NULL OR \"ResultAt\" >= \"EndsAt\")");
 
@@ -336,7 +336,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("NormalizedName")
                         .IsUnique();
 
-                    b.ToTable("CompetitionCategories");
+                    b.ToTable("CompetitionCategories", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionChecklistItem", b =>
@@ -395,7 +395,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TeamId");
 
-                    b.ToTable("CompetitionChecklistItems");
+                    b.ToTable("CompetitionChecklistItems", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionEvaluation", b =>
@@ -464,7 +464,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ReviewerId");
 
-                    b.ToTable("CompetitionEvaluations");
+                    b.ToTable("CompetitionEvaluations", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionStage", b =>
@@ -513,7 +513,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompetitionId", "Order");
 
-                    b.ToTable("CompetitionStages");
+                    b.ToTable("CompetitionStages", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeam", b =>
@@ -622,7 +622,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompetitionId", "CommitteeId", "TermId");
 
-                    b.ToTable("CompetitionTeams", t =>
+                    b.ToTable("CompetitionTeams", null, t =>
                         {
                             t.HasCheckConstraint("CK_CompetitionTeam_Budget", "\"EstimatedBudget\" >= 0 AND \"Currency\" IN ('TRY','USD','EUR','GBP')");
                         });
@@ -693,7 +693,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpeningId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CompetitionTeamApplications");
+                    b.ToTable("CompetitionTeamApplications", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamMember", b =>
@@ -739,7 +739,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("TeamId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CompetitionTeamMembers");
+                    b.ToTable("CompetitionTeamMembers", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamOpening", b =>
@@ -797,7 +797,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Status", "Deadline");
 
-                    b.ToTable("CompetitionTeamOpenings", t =>
+                    b.ToTable("CompetitionTeamOpenings", null, t =>
                         {
                             t.HasCheckConstraint("CK_CompetitionOpening_Seats", "\"Seats\" >= 1 AND \"Seats\" <= 100");
                         });
@@ -873,7 +873,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("VerifiedById");
 
-                    b.ToTable("CompetitionTeamRegistrations");
+                    b.ToTable("CompetitionTeamRegistrations", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamStageResult", b =>
@@ -927,7 +927,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("TeamId", "StageId")
                         .IsUnique();
 
-                    b.ToTable("CompetitionTeamStageResults");
+                    b.ToTable("CompetitionTeamStageResults", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Events.ClubEvent", b =>
@@ -1012,7 +1012,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "StartsAt");
 
-                    b.ToTable("Events", t =>
+                    b.ToTable("Events", null, t =>
                         {
                             t.HasCheckConstraint("CK_Event_Budget", "\"EstimatedBudget\" >= 0");
 
@@ -1088,7 +1088,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("\"MediaKind\" IS NOT NULL");
 
-                    b.ToTable("ChecklistItems");
+                    b.ToTable("ChecklistItems", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbum", b =>
@@ -1133,7 +1133,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("MediaAlbums");
+                    b.ToTable("MediaAlbums", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbumItem", b =>
@@ -1184,7 +1184,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UploadedById");
 
-                    b.ToTable("MediaAlbumItems");
+                    b.ToTable("MediaAlbumItems", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaContentVersion", b =>
@@ -1246,7 +1246,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("MediaRequestId", "Number")
                         .IsUnique();
 
-                    b.ToTable("MediaContentVersions", t =>
+                    b.ToTable("MediaContentVersions", null, t =>
                         {
                             t.HasCheckConstraint("CK_MediaVersion_Number", "\"Number\" > 0");
                         });
@@ -1325,7 +1325,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Status", "PlannedAt");
 
-                    b.ToTable("MediaPublishingPlans");
+                    b.ToTable("MediaPublishingPlans", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequest", b =>
@@ -1474,7 +1474,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "Stage", "DueAt");
 
-                    b.ToTable("MediaRequests", t =>
+                    b.ToTable("MediaRequests", null, t =>
                         {
                             t.HasCheckConstraint("CK_MediaRequest_OneSource", "num_nonnulls(\"EventId\",\"CompetitionId\",\"CompetitionTeamId\",\"SponsorshipAgreementId\",\"SponsorObligationId\",\"AnnouncementId\") <= 1");
                         });
@@ -1515,7 +1515,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("MediaRequestId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("MediaRequestAssignments");
+                    b.ToTable("MediaRequestAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaReview", b =>
@@ -1560,7 +1560,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ReviewerId");
 
-                    b.ToTable("MediaReviews");
+                    b.ToTable("MediaReviews", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Media.MediaStatusHistory", b =>
@@ -1608,7 +1608,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MediaRequestId");
 
-                    b.ToTable("MediaStatusHistories");
+                    b.ToTable("MediaStatusHistories", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.AcademicTerm", b =>
@@ -1659,7 +1659,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Terms", t =>
+                    b.ToTable("Terms", null, t =>
                         {
                             t.HasCheckConstraint("CK_Term_Archive", "NOT (\"IsActive\" AND \"IsArchived\")");
 
@@ -1733,7 +1733,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Committees");
+                    b.ToTable("Committees", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.CommitteeMembership", b =>
@@ -1779,7 +1779,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("CommitteeId", "TermId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("Memberships");
+                    b.ToTable("Memberships", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.MemberProfile", b =>
@@ -1842,7 +1842,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("StudentNumber")
                         .IsUnique();
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.Announcement", b =>
@@ -1884,7 +1884,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId");
 
-                    b.ToTable("Announcements");
+                    b.ToTable("Announcements", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.AuditLog", b =>
@@ -1918,7 +1918,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EntityId", "OccurredAt");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.Document", b =>
@@ -2031,7 +2031,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkItemId");
 
-                    b.ToTable("Documents", t =>
+                    b.ToTable("Documents", null, t =>
                         {
                             t.HasCheckConstraint("CK_Document_OneParent", "num_nonnulls(\"WorkItemId\",\"CompanyId\",\"SponsorshipRequestId\",\"SponsorshipOpportunityId\",\"SponsorshipAgreementId\",\"SponsorshipInteractionId\",\"SponsorshipDeliveryId\",\"SponsorObligationId\",\"CompetitionId\",\"CompetitionTeamId\",\"MediaRequestId\",\"MediaContentVersionId\",\"MediaAlbumItemId\") = 1");
                         });
@@ -2087,7 +2087,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId", "IsRead", "CreatedAt");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.Company", b =>
@@ -2179,7 +2179,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("NormalizedName")
                         .IsUnique();
 
-                    b.ToTable("Companies");
+                    b.ToTable("Companies", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.CompanyAssignment", b =>
@@ -2217,7 +2217,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("CompanyId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CompanyAssignments");
+                    b.ToTable("CompanyAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.CompanyContact", b =>
@@ -2292,7 +2292,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("\"IsPrimary\" = TRUE AND \"IsActive\" = TRUE");
 
-                    b.ToTable("CompanyContacts");
+                    b.ToTable("CompanyContacts", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorObligation", b =>
@@ -2339,7 +2339,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("AgreementId", "OperationKey")
                         .IsUnique();
 
-                    b.ToTable("SponsorObligations");
+                    b.ToTable("SponsorObligations", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipAgreement", b =>
@@ -2389,7 +2389,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipAgreements");
+                    b.ToTable("SponsorshipAgreements", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipAgreementAllocation", b =>
@@ -2431,7 +2431,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("ItemId", "RequestItemId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipAgreementAllocations", t =>
+                    b.ToTable("SponsorshipAgreementAllocations", null, t =>
                         {
                             t.HasCheckConstraint("CK_Allocation_Positive", "\"Value\" > 0");
                         });
@@ -2491,7 +2491,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AgreementId");
 
-                    b.ToTable("SponsorshipAgreementItems", t =>
+                    b.ToTable("SponsorshipAgreementItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_AgreementItem_Positive", "\"Committed\" > 0");
                         });
@@ -2542,7 +2542,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("ItemId", "OperationKey")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipDeliveries", t =>
+                    b.ToTable("SponsorshipDeliveries", null, t =>
                         {
                             t.HasCheckConstraint("CK_Delivery_Positive", "\"Value\" > 0");
                         });
@@ -2616,7 +2616,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OpportunityId");
 
-                    b.ToTable("SponsorshipInteractions");
+                    b.ToTable("SponsorshipInteractions", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunity", b =>
@@ -2744,7 +2744,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "Status", "NextContactAt");
 
-                    b.ToTable("SponsorshipOpportunities");
+                    b.ToTable("SponsorshipOpportunities", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityAssignment", b =>
@@ -2782,7 +2782,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityAssignments");
+                    b.ToTable("SponsorshipOpportunityAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityEvent", b =>
@@ -2820,7 +2820,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "EventId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityEvents");
+                    b.ToTable("SponsorshipOpportunityEvents", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityRequest", b =>
@@ -2858,7 +2858,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "RequestId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityRequests");
+                    b.ToTable("SponsorshipOpportunityRequests", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipRequest", b =>
@@ -2947,7 +2947,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "Status", "DueAt");
 
-                    b.ToTable("SponsorshipRequests", t =>
+                    b.ToTable("SponsorshipRequests", null, t =>
                         {
                             t.HasCheckConstraint("CK_SponsorRequest_OneSource", "num_nonnulls(\"EventId\",\"CompetitionTeamId\") = 1");
                         });
@@ -2988,7 +2988,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipRequestAssignments");
+                    b.ToTable("SponsorshipRequestAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipRequestItem", b =>
@@ -3042,7 +3042,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("SponsorshipRequestItems", t =>
+                    b.ToTable("SponsorshipRequestItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_RequestItem_Positive", "\"Target\" > 0");
                         });
@@ -3093,7 +3093,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OpportunityId");
 
-                    b.ToTable("SponsorshipStatusHistories");
+                    b.ToTable("SponsorshipStatusHistories", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Tasks.WorkItem", b =>
@@ -3192,7 +3192,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "DueAt");
 
-                    b.ToTable("WorkItems", t =>
+                    b.ToTable("WorkItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_Work_SponsorOrigin", "num_nonnulls(\"SponsorshipRequestId\", \"SponsorshipOpportunityId\") <= 1");
 
@@ -3273,7 +3273,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkItemId");
 
-                    b.ToTable("WorkHistory");
+                    b.ToTable("WorkHistory", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Infrastructure.Identity.ApplicationRole", b =>
