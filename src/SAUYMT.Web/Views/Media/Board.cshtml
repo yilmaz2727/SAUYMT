@@ -1,6 +1,7 @@
 ﻿@model PagedList<MediaRequest>
 @{ViewData["Title"]="Medya Kanban";}
 <h1>Kanban Panosu</h1><partial name="_Nav"/><partial name="_Filter"/>
+<div id="media-board-message" class="alert" role="status" hidden></div>
 <p class="text-muted">Bu sayfada @Model.Total kaydın @Model.Items.Count tanesi gösteriliyor. Klavyeyle durum değiştirmek için talep detayını açın. Onay ve paylaşım adımları ilgili işlemden yürütülür.</p>
 <div class="d-flex gap-3 overflow-auto pb-4" data-media-board>
 @foreach(var stage in Enum.GetValues<MediaStage>()){<section class="panel p-3 flex-shrink-0" style="width:270px" data-stage="@stage"><h2 class="h6">@stage.Label()</h2>

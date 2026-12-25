@@ -80,6 +80,7 @@ public sealed class MediaOperations(IMediaDbContext db,IClubAccess access,MediaA
    throw new BusinessRuleException("Bu durum tasarım inceleme veya paylaşım işlemi üzerinden güncellenir.");
   if(next is MediaStage.Assigned or MediaStage.Cancelled or MediaStage.Reviewing&&!await permissions.CanManageAsync(x,ct))throw new AccessDeniedException();
   if(next==MediaStage.Designing&&x.Assignments.Count==0)throw new BusinessRuleException("Önce sorumlu atayın.");
+  if(next==MediaStage.Assigned&&x.Assignments.Count==0)throw new BusinessRuleException("Atandı durumuna geçmeden önce sorumluları atayın.");
   Change(x,next,Text(reason));await SaveAsync(x,ct);await tx.CommitAsync(ct);
  }
  public async Task<Guid> AddVersionAsync(MediaVersionInput input,CancellationToken ct=default) {
