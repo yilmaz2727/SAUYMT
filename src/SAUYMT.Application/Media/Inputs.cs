@@ -5,7 +5,7 @@ public sealed class MediaRequestInput {
  public Guid Id {get;set;} public Guid Version {get;set;} public Guid OperationKey {get;set;}=Guid.NewGuid();
  public Guid? EventId {get;set;} public Guid? CompetitionId {get;set;} public Guid? CompetitionTeamId {get;set;}
  public Guid? SponsorshipAgreementId {get;set;} public Guid? SponsorObligationId {get;set;} public Guid? AnnouncementId {get;set;}
- public Guid SourceCommitteeId {get;set;} public Guid TermId {get;set;}
+ public Guid? SourceCommitteeId {get;set;} public Guid? TermId {get;set;}
  [Required,StringLength(180),Display(Name="Talep başlığı")] public string Title {get;set;}="";
  [StringLength(4000),Display(Name="Açıklama")] public string Description {get;set;}="";
  [Display(Name="İçerik türü")] public MediaContentType ContentType {get;set;}
