@@ -3,18 +3,23 @@ using SAUYMT.Application.Abstractions;
 using SAUYMT.Application.Integration;
 using SAUYMT.Domain.Common;
 using SAUYMT.Domain.Media;
+using SAUYMT.Application.Competitions;
 namespace SAUYMT.Application.Media;
 public sealed class MediaAccess(IMediaDbContext db,IClubAccess access,IPhase3SourceAccess sources)
 {
- public IQueryable<MediaRequest> Requests()=>db.MediaRequests.Where(x=>db.Members.Any(u=>u.Id==access.UserId&&u.IsActive)&&
-  (access.IsBoard||x.RequestedById==access.UserId||x.Assignments.Any(a=>a.UserId==access.UserId)&&db.Memberships.Any(m=>m.UserId==access.UserId&&m.CommitteeId==x.CommitteeId&&m.TermId==x.TermId)||
-   db.Memberships.Any(m=>m.UserId==access.UserId&&m.TermId==x.TermId&&m.IsLeader&&(m.CommitteeId==x.CommitteeId||m.CommitteeId==x.SourceCommitteeId))));
+ public IQueryable<MediaRequest> Requests() {
+  var captainTeams=((ICompetitionDbContext)db).CompetitionTeams.Where(x=>x.CaptainId==access.UserId).Select(x=>x.Id);
+  return db.MediaRequests.Where(x=>db.Members.Any(u=>u.Id==access.UserId&&u.IsActive)&&
+   (access.IsBoard||x.RequestedById==access.UserId||x.CompetitionTeamId!=null&&captainTeams.Contains(x.CompetitionTeamId.Value)||x.Assignments.Any(a=>a.UserId==access.UserId)&&db.Memberships.Any(m=>m.UserId==access.UserId&&m.CommitteeId==x.CommitteeId&&m.TermId==x.TermId)||
+    db.Memberships.Any(m=>m.UserId==access.UserId&&m.TermId==x.TermId&&m.IsLeader&&(m.CommitteeId==x.CommitteeId||m.CommitteeId==x.SourceCommitteeId))));
+ }
  public static Phase3Source Source(MediaRequest x)=>new(x.EventId,x.CompetitionId,x.CompetitionTeamId,x.SponsorshipAgreementId,x.SponsorObligationId,x.AnnouncementId,
   x.EventId==null&&x.CompetitionId==null&&x.CompetitionTeamId==null&&x.SponsorshipAgreementId==null&&x.SponsorObligationId==null&&x.AnnouncementId==null?x.SourceCommitteeId:null,
   x.EventId==null&&x.CompetitionId==null&&x.CompetitionTeamId==null&&x.SponsorshipAgreementId==null&&x.SponsorObligationId==null&&x.AnnouncementId==null?x.TermId:null);
  public async Task OpenAsync(MediaRequest x,CancellationToken ct=default) {
-  if(x.IsArchived||!await db.Terms.AnyAsync(t=>t.Id==x.TermId&&!t.IsArchived,ct)||!await db.Committees.AnyAsync(c=>c.Id==x.CommitteeId&&c.IsActive&&c.IsMedia,ct))
+  if(x.IsArchived||x.Stage==MediaStage.Cancelled||!await db.Terms.AnyAsync(t=>t.Id==x.TermId&&!t.IsArchived,ct)||!await db.Committees.AnyAsync(c=>c.Id==x.CommitteeId&&c.IsActive&&c.IsMedia,ct))
    throw new BusinessRuleException("Talep, medya komitesi ve dönem düzenlemeye açık olmalıdır.");
+  await sources.RequireOpenAsync(Source(x),ct);
  }
  public async Task<bool> CanManageAsync(MediaRequest x,CancellationToken ct=default)=>access.IsBoard||
   await db.Memberships.AnyAsync(m=>m.UserId==access.UserId&&m.CommitteeId==x.CommitteeId&&m.TermId==x.TermId&&m.IsLeader&&m.User.IsActive,ct);
@@ -68,7 +73,7 @@ public sealed class MediaAccess(IMediaDbContext db,IClubAccess access,IPhase3Sou
   if(!await db.Members.AnyAsync(m=>m.Id==access.UserId&&m.IsActive,ct))throw new AccessDeniedException();
   var media=await db.Memberships.AnyAsync(m=>m.UserId==access.UserId&&m.TermId==x.Event.TermId&&m.Committee.IsMedia&&(!manage||m.IsLeader),ct);
   if(!access.IsBoard&&!media&&!await access.CanAccessAsync(x.Event.CommitteeId,x.Event.TermId,manage,ct))throw new AccessDeniedException();
-  if(manage&&(x.IsArchived||x.Event.IsArchived||!await db.Terms.AnyAsync(t=>t.Id==x.Event.TermId&&!t.IsArchived,ct)))
+  if(manage&&(x.IsArchived||x.Event.IsArchived||!await db.Committees.AnyAsync(c=>c.Id==x.Event.CommitteeId&&c.IsActive,ct)||!await db.Committees.AnyAsync(c=>c.IsMedia&&c.IsActive,ct)||!await db.Terms.AnyAsync(t=>t.Id==x.Event.TermId&&!t.IsArchived,ct)))
    throw new BusinessRuleException("Arşivlenmiş albüm veya dönem değiştirilemez.");
   return x;
  }

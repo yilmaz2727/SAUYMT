@@ -34,6 +34,7 @@ public sealed class MediaController(IMediaDbContext db,IClubAccess access,MediaA
   var reviewer=false;try {await permissions.RequireReviewerAsync(id,ct);reviewer=true;}catch(AccessDeniedException){}catch(SAUYMT.Domain.Common.BusinessRuleException){}
   ViewBag.CanReview=reviewer;ViewBag.IsBoard=access.IsBoard;
   ViewBag.Versions=await db.MediaContentVersions.Include(v=>v.UploadedBy).Include(v=>v.Reviews).ThenInclude(r=>r.Reviewer).Where(v=>v.MediaRequestId==id).OrderByDescending(v=>v.Number).ToListAsync(ct);
+  ViewBag.RequestDocuments=await db.Documents.Where(d=>d.MediaRequestId==id).OrderBy(d=>d.CreatedAt).ToListAsync(ct);
   ViewBag.Plans=await db.MediaPublishingPlans.Include(p=>p.Responsible).Where(p=>p.MediaRequestId==id).OrderBy(p=>p.PlannedAt).ToListAsync(ct);
   ViewBag.History=await db.MediaStatusHistories.Include(h=>h.Actor).Where(h=>h.MediaRequestId==id).OrderByDescending(h=>h.CreatedAt).ToListAsync(ct);
   var ids=await db.MediaContentVersions.Where(v=>v.MediaRequestId==id).Select(v=>v.Id).ToListAsync(ct);

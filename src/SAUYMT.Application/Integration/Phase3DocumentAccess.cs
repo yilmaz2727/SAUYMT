@@ -23,7 +23,12 @@ public sealed class Phase3DocumentAccess(IClubDbContext db, CompetitionAccess co
         }
         if(d.CompetitionId is {} c){await competition.RequireCompetitionAsync(c,write,ct);return("Competition","Details",c);}
         if(d.CompetitionTeamId is {} t){await competition.RequireTeamAsync(t,write,ct);return("Competition","Team",t);}
-        if(d.MediaRequestId is {} r){await media.RequireRequestAsync(r,write,ct);return("Media","Details",r);}
+        if(d.MediaRequestId is {} r)
+        {
+            if(write){try{await media.RequireReviewerAsync(r,ct);}catch(AccessDeniedException){await media.RequireRequestAsync(r,true,ct);}}
+            else await media.RequireRequestAsync(r,false,ct);
+            return("Media","Details",r);
+        }
         if(d.MediaContentVersionId is {} v)
         {
             var version=write?await media.RequireVersionUploadAsync(v,ct):await media.RequireVersionAsync(v,false,ct);

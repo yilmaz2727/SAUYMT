@@ -8,6 +8,7 @@ public sealed record Phase3SourceScope(Guid CommitteeId,Guid TermId,string Title
 public interface IPhase3SourceAccess
 {
     Task<Phase3SourceScope> RequireAsync(Phase3Source source,bool manage,CancellationToken ct=default);
+    Task RequireOpenAsync(Phase3Source source,CancellationToken ct=default);
 }
 /// <summary>Called inside the module transaction, after its first save and before final commit.</summary>
 public interface IPhase3WorkflowHooks

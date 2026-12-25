@@ -49,7 +49,8 @@ public sealed class CompetitionOperations(ICompetitionDbContext db,IClubAccess a
         x.Title=input.Title.Trim();x.Organizer=input.Organizer.Trim();x.Description=input.Description;x.CategoryId=input.CategoryId;x.OfficialUrl=input.OfficialUrl;x.ApplicationUrl=input.ApplicationUrl;x.SpecificationUrl=input.SpecificationUrl;
         x.ApplicationOpensAt=Utc(input.ApplicationOpensAt);x.ApplicationDeadline=Utc(input.ApplicationDeadline);x.StartsAt=Utc(input.StartsAt);x.EndsAt=Utc(input.EndsAt);x.ResultAt=Utc(input.ResultAt);x.Country=input.Country;x.City=input.City;x.Mode=input.Mode;x.MinimumTeamSize=input.MinimumTeamSize;x.MaximumTeamSize=input.MaximumTeamSize;x.AllowMultipleTeamsPerMember=input.AllowMultipleTeamsPerMember;x.ParticipationConditions=input.ParticipationConditions;x.ApplicationFee=input.ApplicationFee;x.Currency=input.Currency;x.Rewards=input.Rewards;x.RequiredSkills=input.RequiredSkills;x.SuggestedTechnologies=input.SuggestedTechnologies;x.ResearchOwnerId=input.ResearchOwnerId;x.ResearchNotes=input.ResearchNotes;x.LastVerifiedAt=Utc(input.LastVerifiedAt);
         if(x.LastVerifiedAt>clock.GetUtcNow())throw new BusinessRuleException("Kontrol tarihi gelecekte olamaz.");
-        await using var tx=await db.BeginTransactionAsync(ct);await Save(x.Id,null,ct);await tx.CommitAsync(ct);return x.Id;
+        if(!input.Id.HasValue)await Notify(await Leaders(x.CommitteeId,x.TermId,ct),"Yeni yarışma araştırması önerildi","/Competition/Details/"+x.Id,"competition-created:"+x.Id,ct);
+        await using var tx=await db.BeginTransactionAsync(ct);await Save(x.Id,null,ct);await tx.CommitAsync(ct);await Push(ct);return x.Id;
     }
     public async Task EvaluateAsync(CompetitionEvaluationInput input,CancellationToken ct=default)
     {

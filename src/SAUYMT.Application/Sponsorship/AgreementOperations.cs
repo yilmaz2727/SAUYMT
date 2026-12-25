@@ -17,6 +17,7 @@ public sealed partial class SponsorshipOperations
         await WorkReadGuard.RequireAsync(entity.WorkItem,access,ct);await permissions.OpenAsync(entity.WorkItem.TermId,ct);ClubOperations.MatchVersion(entity,version);
         if(!entity.WorkItem.Assignments.Any(x=>x.UserId==access.UserId)&&!await access.CanAccessAsync(entity.WorkItem.CommitteeId,entity.WorkItem.TermId,true,ct))throw new AccessDeniedException();
         if((evidence?.Length??0)>4000)throw new BusinessRuleException("Kanıt notu çok uzun.");
+        if(string.IsNullOrWhiteSpace(evidence)&&entity.WorkItem.Status==WorkStatus.Completed&&await ((Media.IMediaDbContext)db).MediaRequests.AnyAsync(x=>x.SponsorObligationId==entity.Id,ct))throw new BusinessRuleException("Tamamlanmış medya yükümlülüğünün kanıtı silinemez; önce görevi yeniden açın.");
         entity.Evidence=Text(evidence);await SaveAsync(ct);
     }
     public async Task<Guid> CreateAgreementAsync(Guid opportunityId,Guid version,string? notes,CancellationToken ct=default)
