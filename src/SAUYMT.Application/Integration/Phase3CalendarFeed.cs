@@ -13,7 +13,7 @@ public sealed class Phase3CalendarFeed(ICompetitionDbContext competitions,IMedia
         var result=new List<Phase3CalendarEntry>();
         void Add(string title,DateTimeOffset? at,string url,string color)
         {if(at.HasValue&&at>=from&&at<to)result.Add(new(title,at.Value,at.Value,url,color));}
-        var teamCompetitionIds=competitionAccess.Teams().Select(x=>x.CompetitionId);
+        var teamCompetitionIds=competitionAccess.Teams().Where(x=>!x.IsArchived).Select(x=>x.CompetitionId);
         var ids=competitionAccess.Competitions().Select(x=>x.Id);
         var rows=await competitions.Competitions.Where(x=>!x.IsArchived&&(!termId.HasValue||x.TermId==termId)&&(ids.Contains(x.Id)||teamCompetitionIds.Contains(x.Id))).ToListAsync(ct);
         foreach(var row in rows)
