@@ -189,8 +189,84 @@ public sealed class Phase3CrossModuleTests(ClubFixture fixture)
         await Assert.ThrowsAsync<BusinessRuleException>(()=>Work(db,fixture.MediaMember).ChangeWorkStatusAsync(taskId,task.Version,WorkStatus.Completed));
         await Approve(db,request);await Assert.ThrowsAsync<BusinessRuleException>(()=>Work(db,fixture.MediaMember).ChangeWorkStatusAsync(taskId,task.Version,WorkStatus.Completed));
         obligation.Evidence="QA final design verified";await db.SaveChangesAsync();await Work(db,fixture.MediaMember).ChangeWorkStatusAsync(taskId,task.Version,WorkStatus.Completed);Assert.Equal(WorkStatus.Completed,task.Status);
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>Sponsor(db,fixture.MediaMember).SaveObligationEvidenceAsync(obligation.Id,obligation.Version,""));
         await Media(db,fixture.MediaMember).AddVersionAsync(new(){MediaRequestId=request.Id,Version=request.Version,Description="QA sponsor revision"});Assert.Equal(WorkStatus.InReview,task.Status);Assert.Null(task.CompletedAt);
         Assert.Equal(1,await db.WorkItems.CountAsync(x=>x.Id==taskId));
+    }
+    [Fact]public async Task Cancelled_media_request_cannot_submit_upload_or_review_a_draft()
+    {
+        await using var db=fixture.OpenDb();var e=await fixture.Operations(db).SaveEventAsync(fixture.EventInput());var request=await Request(db,e);var version=await Draft(db,request);
+        db.Documents.Add(new(){MediaContentVersionId=version.Id,OriginalName="draft.png",StorageKey=Guid.NewGuid().ToString("N")+".png",ContentType="image/png",Size=8});await db.SaveChangesAsync();
+        await Media(db,fixture.Admin).TransitionAsync(request.Id,request.Version,MediaStage.Cancelled,"QA cancelled");
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>MediaAccess(db,fixture.MediaMember).RequireVersionUploadAsync(version.Id));
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>Media(db,fixture.MediaMember).SubmitVersionAsync(version.Id,request.Version));
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>Media(db,fixture.Admin).ReviewAsync(version.Id,request.Version,MediaReviewDecision.Comment,"Should fail"));
+        Assert.Equal(MediaStage.Cancelled,request.Stage);Assert.Equal(MediaReviewStatus.Draft,version.ReviewStatus);
+    }
+    [Theory][InlineData(false)][InlineData(true)]
+    public async Task Archived_source_event_or_team_blocks_assigned_designer_mutations(bool teamSource)
+    {
+        await using var db=fixture.OpenDb();MediaRequest request;CompetitionTeam? team=null;ClubEvent? parent=null;
+        if(teamSource){team=await Team(db);var id=await Media(db,fixture.Outsider).SaveRequestAsync(new(){CompetitionTeamId=team.Id,Title="QA team archive guard"});request=await db.MediaRequests.SingleAsync(x=>x.Id==id);}
+        else{var e=await fixture.Operations(db).SaveEventAsync(fixture.EventInput());request=await Request(db,e);parent=await db.Events.SingleAsync(x=>x.Id==e);}
+        var version=await Draft(db,request);if(team!=null)team.IsArchived=true;else parent!.IsArchived=true;await db.SaveChangesAsync();
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>MediaAccess(db,fixture.MediaMember).RequireVersionUploadAsync(version.Id));
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>Media(db,fixture.MediaMember).AddVersionAsync(new(){MediaRequestId=request.Id,Version=request.Version,Description="Must fail"}));
+        await Assert.ThrowsAsync<BusinessRuleException>(()=>Media(db,fixture.Admin).ReviewAsync(version.Id,request.Version,MediaReviewDecision.Comment,"Must fail"));
+    }
+    [Fact]public async Task Actual_new_team_captain_can_review_and_removed_old_captain_loses_source_access()
+    {
+        await using var db=fixture.OpenDb();var team=await Team(db);var id=await Media(db,fixture.Outsider).SaveRequestAsync(new(){CompetitionTeamId=team.Id,Title="QA captain transfer"});
+        team.CaptainId=fixture.MediaOther;(await db.CompetitionTeamMembers.SingleAsync(x=>x.TeamId==team.Id&&x.UserId==fixture.Outsider)).IsActive=false;await db.SaveChangesAsync();
+        Assert.Equal(id,(await MediaAccess(db,fixture.MediaOther).RequireRequestAsync(id,false)).Id);
+        Assert.Equal(id,(await MediaAccess(db,fixture.MediaOther).RequireReviewerAsync(id)).Id);
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>MediaAccess(db,fixture.Outsider).RequireRequestAsync(id,false));
+    }
+    [Fact]public async Task Obligation_source_creator_loses_read_access_after_scoped_membership_revocation()
+    {
+        await using var db=fixture.OpenDb();var team=await Team(db);var need=await Sponsor(db,fixture.Outsider).SaveRequestAsync(new(){CompetitionTeamId=team.Id,Title="QA revocation support",Target=1000,Unit="TRY"});var(agreement,_)=await Agreement(db,[need]);
+        var taskId=await Sponsor(db,fixture.SponsorLeader).CreateTaskAsync(new(){AgreementId=agreement,CommitteeId=fixture.MediaCommittee,UserId=fixture.MediaMember,Title="QA source revocation"});
+        var obligation=await db.SponsorObligations.SingleAsync(x=>x.WorkItemId==taskId);var id=await Media(db,fixture.SponsorLeader).SaveRequestAsync(new(){SponsorObligationId=obligation.Id,Title="QA revoke source creator"});
+        var membership=await db.Memberships.SingleAsync(x=>x.UserId==fixture.SponsorLeader&&x.CommitteeId==fixture.CommitteeB&&x.TermId==fixture.Term);
+        db.Memberships.Remove(membership);await db.SaveChangesAsync();
+        try{await Assert.ThrowsAsync<AccessDeniedException>(()=>MediaAccess(db,fixture.SponsorLeader).RequireRequestAsync(id,false));}
+        finally{db.Memberships.Add(membership);await db.SaveChangesAsync();}
+        var request=await db.MediaRequests.SingleAsync(x=>x.Id==id);await Media(db,fixture.Admin).AssignAsync(id,request.Version,[fixture.MediaMember]);
+        await Sources(db,fixture.MediaMember).RequireAsync(new(SponsorObligationId:obligation.Id),false);
+        var destinationMembership=await db.Memberships.SingleAsync(x=>x.UserId==fixture.MediaMember&&x.CommitteeId==fixture.MediaCommittee&&x.TermId==fixture.Term);
+        db.Memberships.Remove(destinationMembership);await db.SaveChangesAsync();
+        try
+        {
+            await Assert.ThrowsAsync<AccessDeniedException>(()=>Sources(db,fixture.MediaMember).RequireAsync(new(SponsorObligationId:obligation.Id),false));
+            await Assert.ThrowsAsync<AccessDeniedException>(()=>MediaAccess(db,fixture.MediaMember).RequireRequestAsync(id,false));
+        }
+        finally{db.Memberships.Add(destinationMembership);await db.SaveChangesAsync();}
+    }
+    [Theory][InlineData(false)][InlineData(true)]
+    public async Task Inactive_source_or_media_destination_committee_blocks_album_writes(bool destination)
+    {
+        await using var db=fixture.OpenDb();await Routing(db);var e=await fixture.Operations(db).SaveEventAsync(fixture.EventInput());var album=await Media(db,fixture.Leader).AddAlbumAsync(new(){EventId=e,Title="QA private archive"});
+        var committee=await db.Committees.SingleAsync(x=>x.Id==(destination?fixture.MediaCommittee:fixture.CommitteeA));committee.IsActive=false;await db.SaveChangesAsync();
+        try{await Assert.ThrowsAsync<BusinessRuleException>(()=>MediaAccess(db,fixture.Leader).RequireAlbumAsync(album,true));}
+        finally{committee.IsActive=true;await db.SaveChangesAsync();}
+    }
+    [Fact]public async Task Http_competition_creation_accepts_blank_optional_form_fields()
+    {
+        await using var db=fixture.OpenDb();await Routing(db);var category=new CompetitionCategory{Name="QA HTTP "+Guid.NewGuid(),NormalizedName=Guid.NewGuid().ToString()};db.CompetitionCategories.Add(category);await db.SaveChangesAsync();
+        using var client=await fixture.LoginAsync("member");var token=await ClubFixture.TokenAsync(client,"/Competition/Edit");
+        var fields=new Dictionary<string,string>{{"__RequestVerificationToken",token},{"Id",""},{"Title","QA blank optional competition"},{"Organizer","Fictional organizer"},{"CommitteeId",fixture.CommitteeA.ToString()},{"TermId",fixture.Term.ToString()},{"CategoryId",category.Id.ToString()},{"ResearchOwnerId",fixture.Member.ToString()},{"MinimumTeamSize","1"},{"MaximumTeamSize","5"},{"Currency","TRY"},{"Mode","Physical"}};
+        foreach(var key in new[]{"Description","Country","City","ParticipationConditions","Rewards","RequiredSkills","SuggestedTechnologies","ResearchNotes"})fields[key]="";
+        var response=await client.PostAsync("/Competition/Edit",new FormUrlEncodedContent(fields));Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
+        var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());var entity=await db.Competitions.SingleAsync(x=>x.Id==id);Assert.Equal("",entity.Description);Assert.Equal("",entity.ResearchNotes);
+    }
+    [Fact]public async Task Http_team_creation_accepts_blank_optional_form_fields()
+    {
+        await using var db=fixture.OpenDb();var existing=await Team(db);existing.Competition.Status=CompetitionStatus.Approved;await db.SaveChangesAsync();
+        using var client=await fixture.LoginAsync("leader");var token=await ClubFixture.TokenAsync(client,"/Competition/TeamEdit?competitionId="+existing.CompetitionId);
+        var fields=new Dictionary<string,string>{{"__RequestVerificationToken",token},{"Id",""},{"CompetitionId",existing.CompetitionId.ToString()},{"Name","QA blank optional team"},{"CaptainId",fixture.Member.ToString()},{"Currency","TRY"}};
+        foreach(var key in new[]{"Mentor","ProjectName","ProjectDescription","Technologies","EquipmentNeeds","SponsorshipNeeds","PreparationNotes"})fields[key]="";
+        var response=await client.PostAsync("/Competition/TeamEdit",new FormUrlEncodedContent(fields));Assert.Equal(HttpStatusCode.Redirect,response.StatusCode);
+        var id=Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last());var entity=await db.CompetitionTeams.SingleAsync(x=>x.Id==id);Assert.Equal("",entity.ProjectDescription);Assert.Equal("",entity.PreparationNotes);
     }
     private sealed class NoPush:INotificationPush{public Task SendAsync(Guid userId,CancellationToken ct=default)=>Task.CompletedTask;}
 }
