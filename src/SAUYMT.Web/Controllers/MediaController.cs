@@ -54,7 +54,8 @@ public sealed class MediaController(IMediaDbContext db,IClubAccess access,MediaA
  }
  [HttpPost] public async Task<IActionResult> Assign(Guid id,Guid version,List<Guid> users,CancellationToken ct) {await operations.AssignAsync(id,version,users,ct);return RedirectToAction(nameof(Details),new{id});}
  [HttpPost] public async Task<IActionResult> Transition(Guid id,Guid version,MediaStage next,string? reason,CancellationToken ct) {await operations.TransitionAsync(id,version,next,reason,ct);return RedirectToAction(nameof(Details),new{id});}
- [HttpPost] public async Task<IActionResult> Move([FromBody] MediaBoardMove input,CancellationToken ct) {
+ [HttpPost] public async Task<IActionResult> Move([FromBody] MediaBoardMove? input,CancellationToken ct) {
+  if(input==null||!ModelState.IsValid)return BadRequest(new{ok=false,error="Taşıma bilgileri geçersiz."});
   try {await operations.TransitionAsync(input.Id,input.Version,input.Next,"Kanban panosundan taşındı.",ct);return Json(new{ok=true,version=await db.MediaRequests.Where(x=>x.Id==input.Id).Select(x=>x.Version).SingleAsync(ct)});}
   catch(SAUYMT.Domain.Common.BusinessRuleException ex){return Conflict(new{ok=false,error=ex.Message});}
   catch(DbUpdateConcurrencyException){return Conflict(new{ok=false,error="Kayıt değişti. Sayfayı yenileyip tekrar deneyin."});}

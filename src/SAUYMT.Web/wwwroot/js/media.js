@@ -30,7 +30,7 @@
         try {
             const response = await fetch('/Media/Move', {
                 method: 'POST', headers: {'Content-Type': 'application/json', RequestVerificationToken: form.elements.__RequestVerificationToken.value},
-                body: JSON.stringify({id: form.elements.id.value, version: form.elements.version.value, next: target.dataset.stage})
+                body: JSON.stringify({id: form.elements.id.value, version: form.elements.version.value, next: Number(target.dataset.status)})
             });
             const data = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
             if (!response.ok || !data?.ok) throw new Error(data?.error ?? 'Değişiklik kaydedilemedi. Yetkinizi kontrol edin veya sayfayı yenileyin.');
