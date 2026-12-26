@@ -1,0 +1,15 @@
+﻿@model MediaPlanInput
+@{ViewData["Title"]="Paylaşım Planı";}
+<h1>Paylaşım Planı</h1><p>Onaylı final tasarım için platform bazında manuel yayın kaydı.</p>
+<form method="post" class="panel p-4 row g-3"><div asp-validation-summary="All" class="text-danger"></div>
+<input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="ParentVersion" type="hidden"/><input asp-for="MediaRequestId" type="hidden"/><input asp-for="MediaContentVersionId" type="hidden"/><input asp-for="OperationKey" type="hidden"/>
+<div class="col-md-4"><label asp-for="Platform" class="form-label"></label><select asp-for="Platform" asp-items="Html.GetEnumSelectList<PublishingPlatform>()" class="form-select"></select></div>
+<div class="col-md-4"><label asp-for="PlannedAt" class="form-label"></label><input asp-for="PlannedAt" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4"><label asp-for="ResponsibleId" class="form-label"></label><select asp-for="ResponsibleId" asp-items="ViewBag.Members" class="form-select"></select></div>
+<div class="col-md-8"><label asp-for="Text" class="form-label"></label><textarea asp-for="Text" class="form-control" rows="5"></textarea></div>
+<div class="col-md-4"><label asp-for="Hashtags" class="form-label"></label><textarea asp-for="Hashtags" class="form-control" rows="5"></textarea></div>
+<div class="col-md-4"><label asp-for="Status" class="form-label"></label><select asp-for="Status" asp-items="Html.GetEnumSelectList<PublishingStatus>()" class="form-select"></select></div>
+<div class="col-md-4"><label asp-for="PublishedAt" class="form-label"></label><input asp-for="PublishedAt" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4"><label asp-for="PublishedUrl" class="form-label"></label><input asp-for="PublishedUrl" class="form-control"/></div>
+<div><button class="btn btn-primary">Paylaşım planını kaydet</button></div></form>
+

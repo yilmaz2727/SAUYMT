@@ -1,0 +1,26 @@
+﻿@model MediaRequestInput
+@{ViewData["Title"]=Model.Id==Guid.Empty?"Yeni Medya Talebi":"Talebi Düzenle";}
+<h1>@ViewData["Title"]</h1><partial name="_Nav"/>
+<form asp-action="SaveRequest" method="post" class="panel p-4 row g-3">
+<div asp-validation-summary="All" class="text-danger"></div><input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="OperationKey" type="hidden"/>
+<input asp-for="CompetitionId" type="hidden"/><input asp-for="CompetitionTeamId" type="hidden"/><input asp-for="SponsorshipAgreementId" type="hidden"/><input asp-for="SponsorObligationId" type="hidden"/><input asp-for="AnnouncementId" type="hidden"/>
+<div class="col-12"><p class="text-muted">Kaynak bağlantısından gelen yarışma, takım veya sponsor kaydı korunur. Genel kulüp içeriğinde kaynak komite ve dönem seçin. Etkinlik seçildiğinde kapsam etkinlikten alınır.</p></div>
+<div class="col-md-4"><label asp-for="EventId" class="form-label">Etkinlik (varsa)</label><select asp-for="EventId" asp-items="ViewBag.Events" class="form-select"><option value="">Genel içerik / diğer kaynak</option></select></div>
+<div class="col-md-4"><label asp-for="SourceCommitteeId" class="form-label">Kaynak komite</label><select asp-for="SourceCommitteeId" asp-items="ViewBag.Committees" class="form-select"><option value="">Kaynak kayıttan belirle</option></select></div>
+<div class="col-md-4"><label asp-for="TermId" class="form-label">Akademik dönem</label><select asp-for="TermId" asp-items="ViewBag.Terms" class="form-select"><option value="">Kaynak kayıttan belirle</option></select></div>
+<div class="col-md-8"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control"/><span asp-validation-for="Title" class="text-danger"></span></div>
+<div class="col-md-4"><label asp-for="ContentType" class="form-label"></label><select asp-for="ContentType" asp-items="Html.GetEnumSelectList<MediaContentType>()" class="form-select"></select></div>
+<div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
+<div class="col-md-6"><label asp-for="Format" class="form-label"></label><input asp-for="Format" class="form-control"/></div>
+<div class="col-md-6"><label asp-for="Audience" class="form-label"></label><input asp-for="Audience" class="form-control"/></div>
+<div class="col-md-6"><label asp-for="RequiredInformation" class="form-label"></label><textarea asp-for="RequiredInformation" class="form-control" rows="3"></textarea></div>
+<div class="col-md-6"><label asp-for="References" class="form-label"></label><textarea asp-for="References" class="form-control" rows="3"></textarea></div>
+<div class="col-md-6"><label asp-for="LogoRequirements" class="form-label"></label><textarea asp-for="LogoRequirements" class="form-control" rows="3"></textarea></div>
+<div class="col-md-3"><label asp-for="Priority" class="form-label"></label><input asp-for="Priority" class="form-control"/></div>
+<div class="col-md-4"><label asp-for="DueAt" class="form-label"></label><input asp-for="DueAt" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4"><label asp-for="ReviewDueAt" class="form-label"></label><input asp-for="ReviewDueAt" type="datetime-local" class="form-control"/></div>
+<div class="col-md-4"><label asp-for="DesiredPublishAt" class="form-label"></label><input asp-for="DesiredPublishAt" type="datetime-local" class="form-control"/></div>
+<div class="col-md-6 form-check ms-2"><input asp-for="IsRequired" class="form-check-input"/><label asp-for="IsRequired" class="form-check-label"></label></div>
+<div class="col-md-6 form-check ms-2"><input asp-for="RequiresBoardApproval" class="form-check-input"/><label asp-for="RequiresBoardApproval" class="form-check-label"></label></div>
+<div class="col-12"><button class="btn btn-primary">Talebi kaydet</button></div></form>
+

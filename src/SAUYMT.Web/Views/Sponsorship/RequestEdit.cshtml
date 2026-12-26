@@ -1,7 +1,7 @@
 @model RequestInput
 @{ViewData["Title"]="Sponsorluk ihtiyacı";}
 <div class="page-heading"><div><span class="eyebrow">SPONSORLUK</span><h1>Sponsorluk ihtiyacı</h1><p>Bilgileri kaydedin ve ekibinizle süreci takip edin.</p></div><a class="btn btn-outline-secondary" asp-action="Index">Genel bakış</a></div>
-<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="EventId" type="hidden"/><input asp-for="OperationKey" type="hidden"/><div class="row g-4">
+<form method="post" class="panel form-panel wide"><partial name="_Validation"/><input asp-for="Id" type="hidden"/><input asp-for="Version" type="hidden"/><input asp-for="EventId" type="hidden"/><input asp-for="CompetitionTeamId" type="hidden"/><input asp-for="OperationKey" type="hidden"/><div class="row g-4">
 <div class="col-md-6"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control"/><span asp-validation-for="Title" class="text-danger small"></span></div>
 <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
 <div class="col-12"><label asp-for="Benefits" class="form-label"></label><textarea asp-for="Benefits" class="form-control" rows="3"></textarea><span asp-validation-for="Benefits" class="text-danger small"></span></div>

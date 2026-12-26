@@ -1,0 +1,27 @@
+@model CompetitionOpeningInput
+@{ViewData["Title"]="Takım üyesi ilanı";}
+<div class="page-heading"><h1>Takım üyesi ilanı</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="TeamId"/>
+<input type="hidden" asp-for="TeamVersion"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Role">Aranan rol</label>
+<input class="form-control" asp-for="Role" type="text" />
+<span asp-validation-for="Role" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Skills">Aranan yetkinlikler</label>
+<textarea class="form-control" asp-for="Skills" rows="3"></textarea>
+<span asp-validation-for="Skills" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Description">Açıklama</label>
+<textarea class="form-control" asp-for="Description" rows="3"></textarea>
+<span asp-validation-for="Description" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Seats">Açık kontenjan</label>
+<input class="form-control" asp-for="Seats" type="number" step="any"/>
+<span asp-validation-for="Seats" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Deadline">Başvuru son tarihi</label>
+<input class="form-control" asp-for="Deadline" type="datetime-local" />
+<span asp-validation-for="Deadline" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Status">İlan durumu</label>
+<select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<TeamOpeningStatus>()"></select>
+<span asp-validation-for="Status" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

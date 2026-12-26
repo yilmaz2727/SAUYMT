@@ -1,27 +1,35 @@
-﻿# Verification — Phase 2
+# Verification — Phase 3
 
-Date: 2026-12-24. Detailed results, browser scenario, preservation evidence and known limits: [Phase 2 report](phase-2-report.md). The earlier [Phase 1 report](verification-phase-1.md) is retained as historical evidence.
+Verification date: 2026-12-25; delivery closeout: 2026-12-26. Full scope, per-agent commits/files, browser evidence, data preservation and limitations: [Phase 3 report](phase-3-report.md). Historical evidence remains in the [Phase 2 report](phase-2-report.md) and [Phase 1 report](verification-phase-1.md).
 
 | Check | Result |
 |---|---|
-| Phase 1 baseline | 37 passed after restarting the existing local PostgreSQL cluster |
-| .NET SDK / database | Project-local SDK 10.0.405, runtime 10.0.16, PostgreSQL 18 |
-| Restore | Passed using project NuGet.Config; sandbox-required approval used for configuration access |
+| Baseline | 72 passed: 30 unit + 42 real PostgreSQL/HTTP |
+| SDK / runtime / PostgreSQL | 10.0.405 / 10.0.16 / 18 |
+| Restore | Passed with repository NuGet.Config |
 | Debug build | Passed, zero warnings/errors |
+| Final Debug tests | **155 passed, 0 failed, 0 skipped — 69 unit + 86 PostgreSQL/HTTP** |
 | Release build | Passed, zero warnings/errors |
-| Final Release tests | **72 passed, 0 failed, 0 skipped** (30 unit + 42 real PostgreSQL/HTTP integration) |
-| Existing database migration | 20261224090337_SponsorshipWorkflows applied successfully |
-| Original data preservation | All pre-upgrade member/event/task/document/membership IDs retained before development seeding |
+| Final Release tests | **155 passed, 0 failed, 0 skipped — 69 unit + 86 PostgreSQL/HTTP** |
+| Original tests | All 72 retained and passing; 83 new tests |
+| Additive migration | 20261224185915_CompetitionMediaWorkflows applied explicitly |
+| Data preservation | All 832 original identifiers retained; fresh pg_dump and snapshots ignored locally |
 | Pending model changes | None |
-| Idempotent SQL migration script | Generated locally |
-| Release publish | Passed |
-| Docker Compose configuration | Passed |
-| Docker image/container tests | Not run; daemon unavailable |
-| Six-account browser scenario | Passed: requests, assigned CRM, drag/drop and rollback, history, board approval, checklist, obligation, partial/full receipt |
-| Final read-only Release browser | Passed: sponsor pages/company contact form, completed vs partial calendar deliveries, themes/mobile |
+| Idempotent migration SQL / Release publish | Passed |
+| Docker Compose config | Passed |
+| Docker image/container tests | Not run: Docker Desktop Linux daemon pipe unavailable |
+| Multi-role browser | Nine fictional accounts; 17 competition + 14 media steps passed |
+| Native Kanban | Valid drag saved; invalid assignment rejected and card restored |
+| Viewports | Desktop 1440×1000 and mobile board 390×844 |
+| Final UI checks | All paging filters retained; light/dark toggle and mobile scrolling passed; targeted HTTP view regression passed |
+| Security review | Seven final findings fixed and independently re-reviewed; related regressions passed |
+| Git | feature/phase-3-competition-media; no push/main merge/remote CI run |
+| Local delivery | localhost:5080 running; login 200 and protected module routes 302 verified on 2026-12-26 |
 
-The browser scenario created only fictional, labelled development data. Original records were not reset. A local ignored pg_dump backup and pre/post record-ID snapshots were retained. Per-event reports were tested to allocate a shared 5,000 TRY commitment as 2,500 to each event rather than counting 5,000 twice; currencies remain separate.
+Tests create isolated random PostgreSQL databases and drop only their fixture-owned database. Browser scenarios use a separate fictional database and port 5083. No agent migrates, resets or seeds the application database. Only Lead performed the reviewed application migration after backup.
 
-No remote GitHub workflow was executed and no push/deployment occurred. Docker configuration validation does not establish container-runtime success. Production hardening, receipt reversal/finance, full media/competition management, external messaging and exports remain outside this delivery. See [roadmap](development-roadmap.md) and [sponsorship scope](modules/sponsorship.md).
+Browser output reports 30 groups: two media pairs combine four individual steps, so all 31 requested steps plus the extra Kanban case execute. The script uses real authentication/CSRF forms, private uploads/downloads, review/revision, publishing evidence and role isolation.
 
-Artifacts remain under ignored .local and test-project TestResults directories. Local sample credentials and browser cookie states must never be committed or uploaded. Existing VSTest artifact-directory and some EF multi-collection query notices are documented in the detailed report.
+Transient failures were investigated and rerun: stopped local PostgreSQL, stale Debug migration startup output, test actor/storage-key/denial assumptions, and actual form/query/search defects. No authorization, capacity, approval or migration-consistency guard was weakened. Exact fixes and agent responsibilities are in the Phase 3 report.
+
+Artifacts stay under ignored .local and test-project TestResults. Credentials, cookies, dumps, private files and screenshots must not be committed. High-volume performance, malware/full-content parsing, durable external notification delivery and Docker runtime remain unverified/future work. External contest registration, social posting and Phase 4 finance/SKS/meetings are not claimed.

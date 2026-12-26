@@ -14,7 +14,9 @@ Receipt reversals, fuzzy company matching, large-result agreement/delivery pagin
 
 ## Phase 3 — Competition and Media Management
 
-Competition discovery/deadlines, multiple teams, captains/members/projects and applications. Media requests/content, revisions, approvals and publishing calendar. Typed task/document links extend to these entities. Add competition reminders, reusable event checklist templates, profile photo workflow and richer notification delivery as needed.
+Implemented: competition research/categories/evaluation, multiple teams, scoped captains/members, recruitment/applications, registrations, verified results, stages and preparation checklists. Typed common tasks and genuine team sponsorship requests reuse existing operations. Media requests, assignment/Kanban, private version files, revisions, optional board approval, manual platform publishing, private event albums, semantic checklist and sponsor obligation synchronization, calendar and deduplicated reminders are implemented. See phase-3-report.md for verification.
+
+Follow-up work includes reusable checklist templates, profile photos, large-volume query/performance tuning, richer notification delivery, malware scanning/content parsing and accessible Kanban automation across long horizontal boards. External social platform posting and automatic publication consent recognition are not implemented.
 
 ## Phase 4 — SKS, Finance and Meetings
 

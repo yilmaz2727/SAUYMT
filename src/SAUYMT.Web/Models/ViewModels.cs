@@ -21,6 +21,8 @@ public sealed class PasswordModel
 }
 public sealed class CommitteeInput
 {
+    [Display(Name="Yarışma operasyonlarını bu komite yönetsin")] public bool IsCompetition {get;set;}
+    [Display(Name="Medya operasyonlarını bu komite yönetsin")] public bool IsMedia {get;set;}
     [Display(Name="Sponsorluk operasyonlarını bu komite yönetsin")] public bool IsSponsorship {get;set;}
     public Guid Id { get; set; }
     public Guid Version { get; set; }
@@ -74,6 +76,7 @@ public sealed class DashboardModel
     public List<AuditLog> Activities { get; set; } = [];
 }
 public sealed record CommitteeLoad(string Name, string Color, int Open, int Total);
+public sealed record EventMediaSummary(Guid Id,string Title,SAUYMT.Domain.Media.MediaContentType ContentType,SAUYMT.Domain.Media.MediaStage Stage,DateTimeOffset? DueAt,bool Approved,int PublishedPlans);
 public sealed record FailureModel(string Message, string? RequestId = null);
 public sealed class WorkDetailsModel
 {

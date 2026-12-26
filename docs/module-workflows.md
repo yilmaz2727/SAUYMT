@@ -24,9 +24,32 @@
 
 See workflows/sponsorship-request-workflow.md and workflows/sponsorship-agreement-workflow.md for Mermaid diagrams.
 
+## Delivered Phase 3
+
+Research is evaluated separately from team registration. Approved participation permits teams, recruitment openings and club-member applications. Acceptance touches competition/team/opening concurrency tokens and creates exactly one actual team membership. Research/team documents remain private; shared tasks accept team assignees without fabricated committee membership. Team sponsorship needs use a genuine typed team source and retain existing allocation/receipt rules.
+
+Media source authorization derives scope from the actual event, competition, team, agreement, obligation, announcement or explicit general committee/term. Designers are assigned in the destination term. Versions retain their files and reviews; a revision invalidates final approval. Only the current approved version can be planned for publishing. Actual date and URL establish publication. All applicable required requests drive the event's semantic checklist; sponsor requests reuse the existing obligation task and require proof before completion.
+
+```mermaid
+flowchart LR
+    Event[Event manager] --> Request[Typed media request]
+    Team[Authorized team captain] --> Request
+    Sponsor[Sponsor obligation] --> Request
+    Request --> Design[Assigned designer]
+    Design --> Version[Private immutable version]
+    Version --> Review[Source or media review]
+    Review -->|Revision| Design
+    Review -->|Final approval| Plan[Platform publishing plan]
+    Plan --> Proof[Actual publication evidence]
+    Review --> Checklist[Transactional event checklist]
+    Proof --> Checklist
+    Proof --> Obligation[Existing obligation task and evidence]
+```
+
+Detailed workflows: [competition](workflows/competition-workflow.md), [media request](workflows/media-request-workflow.md), [media approval](workflows/media-approval-workflow.md).
+
 ## Future workflows — not implemented
 
-- Media need → unique linked request → media owner → design/revision → approval → publication status reflected on the event.
 - SKS need → internal application tracking → board notification. This will not claim automatic submission to the university system.
 - Meeting decision → typed decision record → linked task in the appropriate committee; prevent repeated task generation using a decision key.
 

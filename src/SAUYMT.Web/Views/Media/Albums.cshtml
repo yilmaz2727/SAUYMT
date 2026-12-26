@@ -1,0 +1,10 @@
+﻿@model List<MediaAlbum>
+@{ViewData["Title"]="Fotoğraf ve Video Arşivi";}
+<h1>Fotoğraf ve Video Arşivi</h1><partial name="_Nav"/>
+<p>Arşiv dosyaları varsayılan olarak özeldir. Yayın izni dosyayı herkese açık hale getirmez.</p>
+<section class="panel p-4"><h2>Yeni etkinlik albümü</h2><form asp-action="AddAlbum" method="post" class="row g-3">
+<div class="col-md-4"><label for="event" class="form-label">Yetkili olduğunuz etkinlik</label><select id="event" name="EventId" asp-items="ViewBag.Events" class="form-select"></select></div>
+<div class="col-md-4"><label for="title" class="form-label">Albüm adı</label><input id="title" name="Title" maxlength="180" required class="form-control"/></div>
+<div class="col-md-4"><label for="description" class="form-label">Açıklama</label><input id="description" name="Description" maxlength="4000" class="form-control"/></div><div><button class="btn btn-primary">Özel albüm oluştur</button></div></form></section>
+<section class="panel p-4 mt-4"><h2>Albümler</h2>@if(Model.Count==0){<p>Henüz albüm yok.</p>}@foreach(var album in Model){<div class="document-row"><a asp-action="Album" asp-route-id="@album.Id">@album.Title</a><span>@album.Event.Title</span></div>}</section>
+

@@ -78,8 +78,10 @@ public sealed class CompanyContact : Entity
 }
 public sealed class SponsorshipRequest : Entity
 {
-    public Guid EventId { get; set; }
-    public ClubEvent Event { get; set; } = null!;
+    public Guid? EventId { get; set; }
+    public ClubEvent? Event { get; set; }
+    public Guid? CompetitionTeamId { get; set; }
+    public Competitions.CompetitionTeam? CompetitionTeam { get; set; }
     public Guid SourceCommitteeId { get; set; }
     public Guid TermId { get; set; }
     public Guid CommitteeId { get; set; }

@@ -29,5 +29,8 @@ public sealed class ClubAccess(IClubDbContext db, IUserContext current, IOptions
     }
     public IQueryable<CommitteeMembership> VisibleMemberships() => db.Memberships.Where(x => x.UserId == UserId);
     public IQueryable<ClubEvent> VisibleEvents() => IsBoard ? db.Events : db.Events.Where(e => db.Memberships.Any(m => m.UserId == UserId && m.CommitteeId == e.CommitteeId && m.TermId == e.TermId));
-    public IQueryable<WorkItem> VisibleWork() => IsBoard ? db.WorkItems : db.WorkItems.Where(e => db.Memberships.Any(m => m.UserId == UserId && m.CommitteeId == e.CommitteeId && m.TermId == e.TermId && ((e.SponsorshipRequestId==null&&e.SponsorshipOpportunityId==null)||m.IsLeader||e.Assignments.Any(a=>a.UserId==UserId))));
+    public IQueryable<WorkItem> VisibleWork() => db.WorkItems.Where(e => db.Members.Any(u=>u.Id==UserId&&u.IsActive) && (IsBoard ||
+        (e.CompetitionTeamId!=null && (e.CompetitionTeam!.CaptainId==UserId||e.CompetitionTeam.Members.Any(m=>m.UserId==UserId&&m.IsActive))) ||
+        db.Memberships.Any(m => m.UserId == UserId && m.CommitteeId == e.CommitteeId && m.TermId == e.TermId &&
+          ((e.SponsorshipRequestId==null&&e.SponsorshipOpportunityId==null&&e.MediaRequestId==null)||m.IsLeader||e.Assignments.Any(a=>a.UserId==UserId)))));
 }

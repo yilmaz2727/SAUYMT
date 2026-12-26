@@ -1,0 +1,24 @@
+@model CompetitionStageInput
+@{ViewData["Title"]="Yarışma aşaması";}
+<div class="page-heading"><h1>Yarışma aşaması</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="CompetitionId"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="CompetitionVersion"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Title">Aşama adı</label>
+<input class="form-control" asp-for="Title" type="text" />
+<span asp-validation-for="Title" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Order">Sıra</label>
+<input class="form-control" asp-for="Order" type="number" step="any"/>
+<span asp-validation-for="Order" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="StartsAt">Başlangıç</label>
+<input class="form-control" asp-for="StartsAt" type="datetime-local" />
+<span asp-validation-for="StartsAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Deadline">Son teslim</label>
+<input class="form-control" asp-for="Deadline" type="datetime-local" />
+<span asp-validation-for="Deadline" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="IsArchived">Aşama arşivlendi</label>
+<input class="form-check-input" asp-for="IsArchived" type="checkbox" />
+<span asp-validation-for="IsArchived" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

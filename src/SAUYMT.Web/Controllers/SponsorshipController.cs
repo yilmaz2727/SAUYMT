@@ -5,6 +5,7 @@ using SAUYMT.Application.Abstractions;
 using SAUYMT.Application.Common;
 using SAUYMT.Application.Operations;
 using SAUYMT.Application.Sponsorship;
+using SAUYMT.Application.Integration;
 using SAUYMT.Domain.Common;
 using SAUYMT.Domain.Operations;
 using SAUYMT.Domain.Sponsorship;
@@ -13,7 +14,7 @@ using SAUYMT.Web.Models;
 
 namespace SAUYMT.Web.Controllers;
 
-public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,SponsorshipAccess permissions,SponsorshipOperations operations,SponsorshipQueries queries) : Controller
+public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,SponsorshipAccess permissions,SponsorshipOperations operations,SponsorshipQueries queries,IPhase3SourceAccess sources) : Controller
 {
     private async Task OptionsAsync(CancellationToken ct)
     {
@@ -64,14 +65,14 @@ public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,Sp
     { if(!ModelState.IsValid){await permissions.RequireAreaAsync(true,ct);return View(input);}await operations.SaveContactAsync(input,ct);return RedirectToAction(nameof(Company),new{id=input.CompanyId}); }
     public async Task<IActionResult> Requests(SponsorshipFilter filter,int page=1,CancellationToken ct=default)
     {
-        var query=queries.Requests(filter).Include(x=>x.Event);page=Math.Max(1,page);await OptionsAsync(ct);ViewBag.Filter=filter;
+        var query=queries.Requests(filter).Include(x=>x.Event).Include(x=>x.CompetitionTeam);page=Math.Max(1,page);await OptionsAsync(ct);ViewBag.Filter=filter;
         return View(new PagedList<SponsorshipRequest>(await query.OrderByDescending(x=>x.CreatedAt).Skip((page-1)*20).Take(20).ToListAsync(ct),page,await query.CountAsync(ct),filter.Q));
     }
     public new async Task<IActionResult> Request(Guid id,CancellationToken ct)
     {
         var entity=await permissions.RequestAsync(id,false,ct);await OptionsAsync(ct);
         var open=await db.Terms.AnyAsync(x=>x.Id==entity.TermId&&!x.IsArchived,ct);
-        ViewBag.CanSource=open&&!entity.Event.IsArchived&&await access.CanAccessAsync(entity.SourceCommitteeId,entity.TermId,true,ct);
+        ViewBag.CanSource=open&&await permissions.CanManageSourceAsync(entity,ct);
         ViewBag.CanManage=open&&await access.CanAccessAsync(entity.CommitteeId,entity.TermId,true,ct);
         ViewBag.CanOpportunity=await permissions.HasAreaAsync(ct)&&(await access.CanAccessAsync(entity.CommitteeId,entity.TermId,true,ct)||entity.Assignments.Any(x=>x.UserId==access.UserId));
         ViewBag.Opportunities=await permissions.Opportunities().Include(x=>x.Company).Where(x=>x.Requests.Any(r=>r.RequestId==id)).ToListAsync(ct);
@@ -79,18 +80,19 @@ public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,Sp
         ViewBag.Tasks=await access.VisibleWork().Where(x=>x.SponsorshipRequestId==id).ToListAsync(ct);
         ViewBag.Documents=await db.Documents.Where(x=>x.SponsorshipRequestId==id).ToListAsync(ct);return View(entity);
     }
-    public async Task<IActionResult> RequestEdit(Guid eventId,Guid? id,CancellationToken ct)
+    public async Task<IActionResult> RequestEdit(Guid? eventId,Guid? id,CancellationToken ct,Guid? competitionTeamId=null)
     {
-        var parent=await db.Events.SingleAsync(x=>x.Id==eventId,ct);await access.RequireAsync(parent.CommitteeId,parent.TermId,true,ct);
-        if(!id.HasValue)return View(new RequestInput{EventId=eventId});
-        var x=await db.SponsorshipRequests.SingleAsync(x=>x.Id==id&&x.EventId==eventId,ct);
-        return View(new RequestInput{Id=x.Id,Version=x.Version,OperationKey=x.OperationKey,EventId=x.EventId,Title=x.Title,Description=x.Description,Benefits=x.Benefits,DueAt=ClubTime.Local(x.DueAt),Priority=x.Priority,IsRequired=x.IsRequired});
+        await sources.RequireAsync(new(EventId:eventId,CompetitionTeamId:competitionTeamId),true,ct);
+        if(!id.HasValue)return View(new RequestInput{EventId=eventId,CompetitionTeamId=competitionTeamId});
+        var x=await db.SponsorshipRequests.SingleAsync(x=>x.Id==id&&x.EventId==eventId&&x.CompetitionTeamId==competitionTeamId,ct);
+        await permissions.RequireSourceAsync(x,true,ct);
+        return View(new RequestInput{Id=x.Id,Version=x.Version,OperationKey=x.OperationKey,EventId=x.EventId,CompetitionTeamId=x.CompetitionTeamId,Title=x.Title,Description=x.Description,Benefits=x.Benefits,DueAt=ClubTime.Local(x.DueAt),Priority=x.Priority,IsRequired=x.IsRequired});
     }
     [HttpPost] public async Task<IActionResult> RequestEdit(RequestInput input,CancellationToken ct)
     { if(!ModelState.IsValid)return View(input);var id=await operations.SaveRequestAsync(input,ct);return RedirectToAction(nameof(Request),new{id}); }
     public async Task<IActionResult> RequestItem(Guid requestId,Guid? id,CancellationToken ct)
     {
-        var request=await permissions.RequestAsync(requestId,false,ct);await access.RequireAsync(request.SourceCommitteeId,request.TermId,true,ct);
+        var request=await permissions.RequestAsync(requestId,false,ct);await permissions.RequireSourceAsync(request,true,ct);
         if(!id.HasValue)return View(new RequestItemInput{RequestId=requestId});
         var item=await db.SponsorshipRequestItems.SingleAsync(x=>x.Id==id&&x.RequestId==requestId,ct);return View(new RequestItemInput{Id=item.Id,Version=item.Version,RequestId=requestId,Kind=item.Kind,Description=item.Description,Target=item.Target,Unit=item.Unit,Currency=item.Currency});
     }
@@ -120,7 +122,7 @@ public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,Sp
         if(!id.HasValue)
         {
             var input=new OpportunityInput{TermId=await db.Terms.Where(x=>x.IsActive).Select(x=>x.Id).FirstOrDefaultAsync(ct),UserIds=[access.UserId]};
-            if(requestId.HasValue){var r=await permissions.RequestAsync(requestId.Value,false,ct);input.RequestIds=[r.Id];input.TermId=r.TermId;input.EventIds=[r.EventId];}
+            if(requestId.HasValue){var r=await permissions.RequestAsync(requestId.Value,false,ct);input.RequestIds=[r.Id];input.TermId=r.TermId;input.EventIds=r.EventId is {} eventId?[eventId]:[];}
             return View(input);
         }
         var x=await permissions.OpportunityAsync(id.Value,true,ct);
@@ -179,7 +181,14 @@ public sealed class SponsorshipController(ClubDbContext db,IClubAccess access,Sp
     public async Task<IActionResult> Obligations(CancellationToken ct)
     {
         var visible=access.VisibleWork().Select(x=>x.Id);var opportunities=permissions.Opportunities().Select(x=>x.Id);
-        return View(await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Committee).Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).Where(x=>visible.Contains(x.WorkItemId)||opportunities.Contains(x.Agreement.OpportunityId)).OrderBy(x=>x.WorkItem.DueAt).ToListAsync(ct));
+        var rows=await db.SponsorObligations.Include(x=>x.WorkItem).ThenInclude(x=>x.Committee).Include(x=>x.WorkItem).ThenInclude(x=>x.Assignments).Where(x=>visible.Contains(x.WorkItemId)||opportunities.Contains(x.Agreement.OpportunityId)).OrderBy(x=>x.WorkItem.DueAt).ToListAsync(ct);
+        var ids=rows.Select(x=>x.Id).ToArray();
+        var media=await db.MediaRequests.Where(x=>x.SponsorObligationId!=null&&ids.Contains(x.SponsorObligationId.Value)&&!x.IsArchived).Select(x=>new{ObligationId=x.SponsorObligationId!.Value,Summary=new EventMediaSummary(x.Id,x.Title,x.ContentType,x.Stage,x.DueAt,x.ApprovedVersionId!=null,x.PublishingPlans.Count(p=>p.Status==Domain.Media.PublishingStatus.Published))}).ToListAsync(ct);
+        ViewBag.MediaProgress=media.GroupBy(x=>x.ObligationId).ToDictionary(x=>x.Key,x=>x.Select(y=>y.Summary).ToList());
+        var creators=new HashSet<Guid>();
+        foreach(var row in rows)try{await sources.RequireAsync(new(SponsorObligationId:row.Id),true,ct);creators.Add(row.Id);}catch(AccessDeniedException){}catch(BusinessRuleException){}
+        ViewBag.MediaCreators=creators;
+        return View(rows);
     }
     [HttpPost] public async Task<IActionResult> ObligationEvidence(Guid id,Guid version,string? evidence,CancellationToken ct)
     {

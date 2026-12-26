@@ -24,6 +24,12 @@ public enum Priority
 
 public sealed class WorkItem : Entity
 {
+    public Guid? CompetitionId { get; set; }
+    public Competitions.Competition? Competition { get; set; }
+    public Guid? CompetitionTeamId { get; set; }
+    public Competitions.CompetitionTeam? CompetitionTeam { get; set; }
+    public Guid? MediaRequestId { get; set; }
+    public Media.MediaRequest? MediaRequest { get; set; }
     public Guid? SponsorshipRequestId { get; set; }
     public Sponsorship.SponsorshipRequest? SponsorshipRequest { get; set; }
     public Guid? SponsorshipOpportunityId { get; set; }

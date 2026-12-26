@@ -1,0 +1,11 @@
+@model ClubEvent
+@{ var items=(List<EventMediaSummary>)ViewBag.EventMedia; var albums=(List<SAUYMT.Domain.Media.MediaAlbum>)ViewBag.MediaAlbums; bool manage=ViewBag.CanManage; }
+<section class="panel mt-4"><div class="panel-heading"><div><h2>Medya hazırlıkları</h2><p>Final tasarım onayı ve gerçek paylaşım ayrı izlenir. Checklist, ilgili zorunlu taleplerin tamamını dikkate alır.</p></div>
+@if(manage){<a class="btn btn-primary btn-sm" asp-controller="Media" asp-action="RequestEdit" asp-route-eventId="@Model.Id">Medya talebi oluştur</a>}
+</div><div class="table-responsive"><table class="table"><thead><tr><th>İçerik</th><th>Durum</th><th>Final onayı</th><th>Paylaşımlar</th><th>Son tarih</th></tr></thead><tbody>
+@foreach(var item in items){<tr><td>@if(manage){<a asp-controller="Media" asp-action="Details" asp-route-id="@item.Id">@item.Title</a>}else{@item.Title}<small class="d-block">@item.ContentType.Label()</small></td><td>@item.Stage.Label()</td><td>@(item.Approved?"Onaylandı":"Bekliyor")</td><td>@item.PublishedPlans</td><td>@(item.DueAt.HasValue?Ui.Date(item.DueAt.Value):"—")</td></tr>}
+@if(items.Count==0){<tr><td colspan="5">Henüz medya talebi yok.</td></tr>}
+</tbody></table></div><h3>Özel etkinlik arşivi</h3><p>Albüm içeriği yalnızca yetkili üyelerce açılır; yayın izni ayrıca kaydedilir.</p>
+@foreach(var album in albums){<a class="btn btn-sm btn-outline-secondary me-2" asp-controller="Media" asp-action="Album" asp-route-id="@album.Id">@album.Title</a>}
+@if(manage){<form method="post" asp-controller="Media" asp-action="AddAlbum" class="mt-3"><input name="EventId" type="hidden" value="@Model.Id"/><label class="form-label" for="album-title">Yeni albüm başlığı</label><input name="Title" id="album-title" class="form-control" maxlength="180" required/><button class="btn btn-sm btn-outline-primary mt-2">Albüm oluştur</button></form>}
+</section>

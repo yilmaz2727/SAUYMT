@@ -1,0 +1,27 @@
+@model CompetitionChecklistInput
+@{ViewData["Title"]="Hazırlık kontrol maddesi";}
+<div class="page-heading"><h1>Hazırlık kontrol maddesi</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="TeamId"/>
+<input type="hidden" asp-for="Version"/>
+<input type="hidden" asp-for="TeamVersion"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Title">Madde başlığı</label>
+<input class="form-control" asp-for="Title" type="text" />
+<span asp-validation-for="Title" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Description">Açıklama</label>
+<textarea class="form-control" asp-for="Description" rows="3"></textarea>
+<span asp-validation-for="Description" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResponsibleId">Sorumlu takım üyesi</label>
+<select class="form-select" asp-for="ResponsibleId" asp-items="ViewBag.Members"><option value="">Atanmadı</option></select>
+<span asp-validation-for="ResponsibleId" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="DueAt">Son teslim</label>
+<input class="form-control" asp-for="DueAt" type="datetime-local" />
+<span asp-validation-for="DueAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="IsRequired">Zorunlu</label>
+<input class="form-check-input" asp-for="IsRequired" type="checkbox" />
+<span asp-validation-for="IsRequired" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Status">Durum</label>
+<select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<ChecklistStatus>()"></select>
+<span asp-validation-for="Status" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

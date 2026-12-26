@@ -54,7 +54,7 @@ public sealed partial class SponsorshipOperations
             {
                 var request=await db.SponsorshipRequests.SingleAsync(x=>x.Id==requestId,ct);
                 if(request.TermId!=entity.TermId||request.CommitteeId!=entity.CommitteeId||request.Status==RequestStatus.Cancelled)throw new BusinessRuleException("Talep görüşmeyle aynı açık dönem ve sponsorluk birimine ait olmalıdır.");
-                entity.Requests.Add(new(){RequestId=requestId});events.Add(request.EventId);
+                entity.Requests.Add(new(){RequestId=requestId});if(request.EventId is {} sourceEventId)events.Add(sourceEventId);
             }
             foreach(var eventId in events)
             {

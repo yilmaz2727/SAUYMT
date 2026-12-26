@@ -1,0 +1,37 @@
+@model CompetitionEvaluationInput
+@{ViewData["Title"]="Yarışma değerlendirmesi";}
+<div class="page-heading"><h1>Yarışma değerlendirmesi</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="CompetitionId"/>
+<input type="hidden" asp-for="Version"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="Decision">Karar (katılım onayı veya ret yönetim kuruluna aittir)</label>
+<select class="form-select" asp-for="Decision" asp-items="Html.GetEnumSelectList<CompetitionStatus>()"></select>
+<span asp-validation-for="Decision" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ExpertiseFit">Uzmanlık alanına uygunluk (1–5)</label>
+<input class="form-control" asp-for="ExpertiseFit" type="number" step="any"/>
+<span asp-validation-for="ExpertiseFit" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="TeamFeasibility">Takım oluşturma imkânı (1–5)</label>
+<input class="form-control" asp-for="TeamFeasibility" type="number" step="any"/>
+<span asp-validation-for="TeamFeasibility" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="PreparationTime">Hazırlık süresi (1–5)</label>
+<input class="form-control" asp-for="PreparationTime" type="number" step="any"/>
+<span asp-validation-for="PreparationTime" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="CostScore">Tahmini maliyet uygunluğu (1–5)</label>
+<input class="form-control" asp-for="CostScore" type="number" step="any"/>
+<span asp-validation-for="CostScore" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="TechnicalFit">Teknik gereksinim uygunluğu (1–5)</label>
+<input class="form-control" asp-for="TechnicalFit" type="number" step="any"/>
+<span asp-validation-for="TechnicalFit" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="AcademicValue">Akademik katkı (1–5)</label>
+<input class="form-control" asp-for="AcademicValue" type="number" step="any"/>
+<span asp-validation-for="AcademicValue" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="CareerValue">Kariyer katkısı (1–5)</label>
+<input class="form-control" asp-for="CareerValue" type="number" step="any"/>
+<span asp-validation-for="CareerValue" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="AwardPotential">Ödül potansiyeli (1–5)</label>
+<input class="form-control" asp-for="AwardPotential" type="number" step="any"/>
+<span asp-validation-for="AwardPotential" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Notes">Yönetim değerlendirme notu</label>
+<textarea class="form-control" asp-for="Notes" rows="3"></textarea>
+<span asp-validation-for="Notes" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

@@ -1,0 +1,8 @@
+﻿@model PagedList<MediaRequest>
+@{ViewData["Title"]="Tasarım Talepleri";}
+<h1>Tasarım Talepleri</h1><partial name="_Nav"/><partial name="_Filter"/>
+<div class="panel table-responsive"><table class="table"><thead><tr><th>Talep</th><th>Tür</th><th>Durum</th><th>Teslim</th></tr></thead><tbody>
+@foreach(var x in Model.Items){<tr><td><a asp-action="Details" asp-route-id="@x.Id">@x.Title</a></td><td>@x.ContentType.Label()</td><td>@x.Stage.Label()</td><td>@(x.DueAt.HasValue?Ui.Date(x.DueAt.Value):"Açıklanmadı")</td></tr>}
+</tbody></table>@if(Model.Total==0){<p class="p-4">Bu filtrelerle talep bulunamadı.</p>}</div>
+<partial name="_Paging" model="Model"/>
+

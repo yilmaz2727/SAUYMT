@@ -135,6 +135,801 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.Competition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowMultipleTeamsPerMember")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("ApplicationDeadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("ApplicationFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTimeOffset?>("ApplicationOpensAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ApplicationUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<Guid>("CommitteeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset?>("EndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastVerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaximumTeamSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinimumTeamSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OfficialUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Organizer")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("ParticipationConditions")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("RequiredSkills")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("ResearchNotes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ResearchOwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ResultAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Rewards")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("SpecificationUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SuggestedTechnologies")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CommitteeId");
+
+                    b.HasIndex("ResearchOwnerId");
+
+                    b.HasIndex("TermId", "CommitteeId", "Status", "ApplicationDeadline");
+
+                    b.ToTable("Competitions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Competition_Dates", "(\"ApplicationOpensAt\" IS NULL OR \"ApplicationDeadline\" IS NULL OR \"ApplicationDeadline\" >= \"ApplicationOpensAt\") AND (\"StartsAt\" IS NULL OR \"EndsAt\" IS NULL OR \"EndsAt\" >= \"StartsAt\") AND (\"ResultAt\" IS NULL OR \"EndsAt\" IS NULL OR \"ResultAt\" >= \"EndsAt\")");
+
+                            t.HasCheckConstraint("CK_Competition_Fee", "\"ApplicationFee\" >= 0 AND \"Currency\" IN ('TRY','USD','EUR','GBP')");
+
+                            t.HasCheckConstraint("CK_Competition_TeamSize", "\"MinimumTeamSize\" >= 1 AND \"MaximumTeamSize\" >= \"MinimumTeamSize\" AND \"MaximumTeamSize\" <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("CompetitionCategories", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionChecklistItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset?>("DueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ResponsibleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResponsibleId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("CompetitionChecklistItems", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionEvaluation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AcademicValue")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AwardPotential")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CareerValue")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CostScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Decision")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ExpertiseFit")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("PreparationTime")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TeamFeasibility")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TechnicalFit")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompetitionId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("CompetitionEvaluations", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionStage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Deadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompetitionId", "Order");
+
+                    b.ToTable("CompetitionStages", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CaptainId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CommitteeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CommunicationUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("DocumentationUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("EquipmentNeeds")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<decimal>("EstimatedBudget")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Mentor")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("PreparationNotes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("ProjectDescription")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("RepositoryUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SponsorshipNeeds")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Technologies")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("Id", "CompetitionId");
+
+                    b.HasIndex("CaptainId");
+
+                    b.HasIndex("CompetitionId", "CommitteeId", "TermId");
+
+                    b.ToTable("CompetitionTeams", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CompetitionTeam_Budget", "\"EstimatedBudget\" >= 0 AND \"Currency\" IN ('TRY','USD','EUR','GBP')");
+                        });
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamApplication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Experience")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Motivation")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("OpeningId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PortfolioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ReviewNotes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedById");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("OpeningId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("CompetitionTeamApplications", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TeamId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("CompetitionTeamMembers", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamOpening", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Deadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Skills")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("Status", "Deadline");
+
+                    b.ToTable("CompetitionTeamOpenings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CompetitionOpening_Seats", "\"Seats\" >= 1 AND \"Seats\" <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Achievement")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Award")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EvaluationNotes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset?>("ResultAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ResultVerified")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("VerifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("VerifiedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId")
+                        .IsUnique();
+
+                    b.HasIndex("VerifiedById");
+
+                    b.ToTable("CompetitionTeamRegistrations", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamStageResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("RecordedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset?>("ResultAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedById");
+
+                    b.HasIndex("StageId");
+
+                    b.HasIndex("TeamId", "StageId")
+                        .IsUnique();
+
+                    b.ToTable("CompetitionTeamStageResults", (string)null);
+                });
+
             modelBuilder.Entity("SAUYMT.Domain.Events.ClubEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -217,7 +1012,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "StartsAt");
 
-                    b.ToTable("Events", t =>
+                    b.ToTable("Events", null, t =>
                         {
                             t.HasCheckConstraint("CK_Event_Budget", "\"EstimatedBudget\" >= 0");
 
@@ -257,6 +1052,9 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsSponsorship")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("MediaKind")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("ResponsibleId")
                         .HasColumnType("uuid");
 
@@ -286,7 +1084,531 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ResponsibleId");
 
-                    b.ToTable("ChecklistItems");
+                    b.HasIndex("EventId", "MediaKind")
+                        .IsUnique()
+                        .HasFilter("\"MediaKind\" IS NOT NULL");
+
+                    b.ToTable("ChecklistItems", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbum", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("MediaAlbums", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbumItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AlbumId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CapturedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PublicationEligibility")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlbumId");
+
+                    b.HasIndex("UploadedById");
+
+                    b.ToTable("MediaAlbumItems", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaContentVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("MediaRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RevisionNotes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedById");
+
+                    b.HasIndex("UploadedById");
+
+                    b.HasIndex("MediaRequestId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("MediaContentVersions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaVersion_Number", "\"Number\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaPublishingPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Hashtags")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("MediaContentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MediaRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OperationKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PlannedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PublishedUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("ResponsibleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaRequestId");
+
+                    b.HasIndex("OperationKey")
+                        .IsUnique();
+
+                    b.HasIndex("ResponsibleId");
+
+                    b.HasIndex("MediaContentVersionId", "MediaRequestId");
+
+                    b.HasIndex("Status", "PlannedAt");
+
+                    b.ToTable("MediaPublishingPlans", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AnnouncementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ApprovedVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("CommitteeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompetitionTeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ContentType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset?>("DesiredPublishAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LogoRequirements")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("OperationKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("References")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("RequestedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequiredInformation")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("RequiresBoardApproval")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("ReviewDueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SourceCommitteeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SponsorObligationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SponsorshipAgreementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnouncementId");
+
+                    b.HasIndex("CommitteeId");
+
+                    b.HasIndex("OperationKey")
+                        .IsUnique();
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("SourceCommitteeId");
+
+                    b.HasIndex("SponsorObligationId");
+
+                    b.HasIndex("SponsorshipAgreementId");
+
+                    b.HasIndex("ApprovedVersionId", "Id");
+
+                    b.HasIndex("CompetitionId", "SourceCommitteeId", "TermId");
+
+                    b.HasIndex("CompetitionTeamId", "SourceCommitteeId", "TermId");
+
+                    b.HasIndex("EventId", "SourceCommitteeId", "TermId");
+
+                    b.HasIndex("TermId", "CommitteeId", "Stage", "DueAt");
+
+                    b.ToTable("MediaRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaRequest_OneSource", "num_nonnulls(\"EventId\",\"CompetitionId\",\"CompetitionTeamId\",\"SponsorshipAgreementId\",\"SponsorObligationId\",\"AnnouncementId\") <= 1");
+                        });
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequestAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MediaRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("MediaRequestId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("MediaRequestAssignments", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Decision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MediaContentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaContentVersionId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("MediaReviews", (string)null);
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaStatusHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("From")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MediaRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("To")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("MediaRequestId");
+
+                    b.ToTable("MediaStatusHistories", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.AcademicTerm", b =>
@@ -337,7 +1659,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Terms", t =>
+                    b.ToTable("Terms", null, t =>
                         {
                             t.HasCheckConstraint("CK_Term_Archive", "NOT (\"IsActive\" AND \"IsArchived\")");
 
@@ -370,6 +1692,12 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsCompetition")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsMedia")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsSponsorship")
                         .HasColumnType("boolean");
 
@@ -390,6 +1718,14 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsCompetition")
+                        .IsUnique()
+                        .HasFilter("\"IsCompetition\" = TRUE");
+
+                    b.HasIndex("IsMedia")
+                        .IsUnique()
+                        .HasFilter("\"IsMedia\" = TRUE");
+
                     b.HasIndex("IsSponsorship")
                         .IsUnique()
                         .HasFilter("\"IsSponsorship\" = TRUE");
@@ -397,7 +1733,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Committees");
+                    b.ToTable("Committees", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.CommitteeMembership", b =>
@@ -443,7 +1779,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("CommitteeId", "TermId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("Memberships");
+                    b.ToTable("Memberships", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.MemberProfile", b =>
@@ -506,7 +1842,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("StudentNumber")
                         .IsUnique();
 
-                    b.ToTable("Members");
+                    b.ToTable("Members", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.Announcement", b =>
@@ -548,7 +1884,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId");
 
-                    b.ToTable("Announcements");
+                    b.ToTable("Announcements", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.AuditLog", b =>
@@ -582,7 +1918,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EntityId", "OccurredAt");
 
-                    b.ToTable("AuditLogs");
+                    b.ToTable("AuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Operations.Document", b =>
@@ -594,6 +1930,12 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("CompanyId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompetitionTeamId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -603,6 +1945,15 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MediaAlbumItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MediaContentVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MediaRequestId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("OriginalName")
@@ -653,6 +2004,16 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId");
 
+                    b.HasIndex("CompetitionId");
+
+                    b.HasIndex("CompetitionTeamId");
+
+                    b.HasIndex("MediaAlbumItemId");
+
+                    b.HasIndex("MediaContentVersionId");
+
+                    b.HasIndex("MediaRequestId");
+
                     b.HasIndex("SponsorObligationId");
 
                     b.HasIndex("SponsorshipAgreementId");
@@ -670,9 +2031,9 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkItemId");
 
-                    b.ToTable("Documents", t =>
+                    b.ToTable("Documents", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Document_OneParent", "num_nonnulls(\"WorkItemId\", \"CompanyId\", \"SponsorshipRequestId\", \"SponsorshipOpportunityId\", \"SponsorshipAgreementId\", \"SponsorshipInteractionId\", \"SponsorshipDeliveryId\", \"SponsorObligationId\") = 1");
+                            t.HasCheckConstraint("CK_Document_OneParent", "num_nonnulls(\"WorkItemId\",\"CompanyId\",\"SponsorshipRequestId\",\"SponsorshipOpportunityId\",\"SponsorshipAgreementId\",\"SponsorshipInteractionId\",\"SponsorshipDeliveryId\",\"SponsorObligationId\",\"CompetitionId\",\"CompetitionTeamId\",\"MediaRequestId\",\"MediaContentVersionId\",\"MediaAlbumItemId\") = 1");
                         });
                 });
 
@@ -726,7 +2087,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId", "IsRead", "CreatedAt");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.Company", b =>
@@ -818,7 +2179,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("NormalizedName")
                         .IsUnique();
 
-                    b.ToTable("Companies");
+                    b.ToTable("Companies", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.CompanyAssignment", b =>
@@ -856,7 +2217,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("CompanyId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CompanyAssignments");
+                    b.ToTable("CompanyAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.CompanyContact", b =>
@@ -931,7 +2292,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("\"IsPrimary\" = TRUE AND \"IsActive\" = TRUE");
 
-                    b.ToTable("CompanyContacts");
+                    b.ToTable("CompanyContacts", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorObligation", b =>
@@ -978,7 +2339,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("AgreementId", "OperationKey")
                         .IsUnique();
 
-                    b.ToTable("SponsorObligations");
+                    b.ToTable("SponsorObligations", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipAgreement", b =>
@@ -1028,7 +2389,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipAgreements");
+                    b.ToTable("SponsorshipAgreements", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipAgreementAllocation", b =>
@@ -1070,7 +2431,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("ItemId", "RequestItemId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipAgreementAllocations", t =>
+                    b.ToTable("SponsorshipAgreementAllocations", null, t =>
                         {
                             t.HasCheckConstraint("CK_Allocation_Positive", "\"Value\" > 0");
                         });
@@ -1130,7 +2491,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AgreementId");
 
-                    b.ToTable("SponsorshipAgreementItems", t =>
+                    b.ToTable("SponsorshipAgreementItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_AgreementItem_Positive", "\"Committed\" > 0");
                         });
@@ -1181,7 +2542,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("ItemId", "OperationKey")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipDeliveries", t =>
+                    b.ToTable("SponsorshipDeliveries", null, t =>
                         {
                             t.HasCheckConstraint("CK_Delivery_Positive", "\"Value\" > 0");
                         });
@@ -1255,7 +2616,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OpportunityId");
 
-                    b.ToTable("SponsorshipInteractions");
+                    b.ToTable("SponsorshipInteractions", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunity", b =>
@@ -1383,7 +2744,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TermId", "CommitteeId", "Status", "NextContactAt");
 
-                    b.ToTable("SponsorshipOpportunities");
+                    b.ToTable("SponsorshipOpportunities", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityAssignment", b =>
@@ -1421,7 +2782,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityAssignments");
+                    b.ToTable("SponsorshipOpportunityAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityEvent", b =>
@@ -1459,7 +2820,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "EventId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityEvents");
+                    b.ToTable("SponsorshipOpportunityEvents", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipOpportunityRequest", b =>
@@ -1497,7 +2858,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpportunityId", "RequestId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipOpportunityRequests");
+                    b.ToTable("SponsorshipOpportunityRequests", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipRequest", b =>
@@ -1514,6 +2875,9 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("CommitteeId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CompetitionTeamId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1528,7 +2892,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("DueAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("EventId")
+                    b.Property<Guid?>("EventId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsRequired")
@@ -1571,14 +2935,22 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CommitteeId");
 
+                    b.HasIndex("CompetitionTeamId", "OperationKey")
+                        .IsUnique();
+
                     b.HasIndex("EventId", "OperationKey")
                         .IsUnique();
+
+                    b.HasIndex("CompetitionTeamId", "SourceCommitteeId", "TermId");
 
                     b.HasIndex("EventId", "SourceCommitteeId", "TermId");
 
                     b.HasIndex("TermId", "CommitteeId", "Status", "DueAt");
 
-                    b.ToTable("SponsorshipRequests");
+                    b.ToTable("SponsorshipRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SponsorRequest_OneSource", "num_nonnulls(\"EventId\",\"CompetitionTeamId\") = 1");
+                        });
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipRequestAssignment", b =>
@@ -1616,7 +2988,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("SponsorshipRequestAssignments");
+                    b.ToTable("SponsorshipRequestAssignments", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.SponsorshipRequestItem", b =>
@@ -1670,7 +3042,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("SponsorshipRequestItems", t =>
+                    b.ToTable("SponsorshipRequestItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_RequestItem_Positive", "\"Target\" > 0");
                         });
@@ -1721,7 +3093,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OpportunityId");
 
-                    b.ToTable("SponsorshipStatusHistories");
+                    b.ToTable("SponsorshipStatusHistories", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Tasks.WorkItem", b =>
@@ -1731,6 +3103,12 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("CommitteeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompetitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompetitionTeamId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
@@ -1755,6 +3133,9 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid?>("MediaRequestId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("OperationKey")
                         .HasColumnType("uuid");
@@ -1801,13 +3182,21 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SponsorshipRequestId");
 
+                    b.HasIndex("CompetitionId", "CommitteeId", "TermId");
+
+                    b.HasIndex("CompetitionTeamId", "CommitteeId", "TermId");
+
                     b.HasIndex("EventId", "CommitteeId", "TermId");
+
+                    b.HasIndex("MediaRequestId", "CommitteeId", "TermId");
 
                     b.HasIndex("TermId", "CommitteeId", "DueAt");
 
-                    b.ToTable("WorkItems", t =>
+                    b.ToTable("WorkItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_Work_SponsorOrigin", "num_nonnulls(\"SponsorshipRequestId\", \"SponsorshipOpportunityId\") <= 1");
+
+                            t.HasCheckConstraint("CK_Work_TypedOrigin", "num_nonnulls(\"EventId\",\"CompetitionId\",\"CompetitionTeamId\",\"MediaRequestId\",\"SponsorshipRequestId\",\"SponsorshipOpportunityId\") <= 1");
                         });
                 });
 
@@ -1884,7 +3273,7 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkItemId");
 
-                    b.ToTable("WorkHistory");
+                    b.ToTable("WorkHistory", (string)null);
                 });
 
             modelBuilder.Entity("SAUYMT.Infrastructure.Identity.ApplicationRole", b =>
@@ -2038,6 +3427,210 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.Competition", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.Committee", "Committee")
+                        .WithMany()
+                        .HasForeignKey("CommitteeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "ResearchOwner")
+                        .WithMany()
+                        .HasForeignKey("ResearchOwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.AcademicTerm", "Term")
+                        .WithMany()
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Committee");
+
+                    b.Navigation("ResearchOwner");
+
+                    b.Navigation("Term");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionChecklistItem", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Responsible")
+                        .WithMany()
+                        .HasForeignKey("ResponsibleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "Team")
+                        .WithMany("Checklist")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Responsible");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionEvaluation", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", "Competition")
+                        .WithMany("Evaluations")
+                        .HasForeignKey("CompetitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Competition");
+
+                    b.Navigation("Reviewer");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionStage", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", "Competition")
+                        .WithMany("Stages")
+                        .HasForeignKey("CompetitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Competition");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeam", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Captain")
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", "Competition")
+                        .WithMany("Teams")
+                        .HasForeignKey("CompetitionId", "CommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Captain");
+
+                    b.Navigation("Competition");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamApplication", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeamOpening", "Opening")
+                        .WithMany("Applications")
+                        .HasForeignKey("OpeningId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "ReviewedBy")
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Opening");
+
+                    b.Navigation("ReviewedBy");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamMember", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "Team")
+                        .WithMany("Members")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Team");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamOpening", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "Team")
+                        .WithMany("Openings")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamRegistration", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "Team")
+                        .WithOne("Registration")
+                        .HasForeignKey("SAUYMT.Domain.Competitions.CompetitionTeamRegistration", "TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "VerifiedBy")
+                        .WithMany()
+                        .HasForeignKey("VerifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Team");
+
+                    b.Navigation("VerifiedBy");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamStageResult", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "RecordedBy")
+                        .WithMany()
+                        .HasForeignKey("RecordedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionStage", "Stage")
+                        .WithMany()
+                        .HasForeignKey("StageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecordedBy");
+
+                    b.Navigation("Stage");
+
+                    b.Navigation("Team");
+                });
+
             modelBuilder.Entity("SAUYMT.Domain.Events.ClubEvent", b =>
                 {
                     b.HasOne("SAUYMT.Domain.Membership.Committee", "Committee")
@@ -2081,6 +3674,228 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Navigation("Event");
 
                     b.Navigation("Responsible");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbum", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Events.ClubEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbumItem", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Media.MediaAlbum", "Album")
+                        .WithMany("Items")
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Album");
+
+                    b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaContentVersion", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany("Versions")
+                        .HasForeignKey("MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "ReviewedBy")
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MediaRequest");
+
+                    b.Navigation("ReviewedBy");
+
+                    b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaPublishingPlan", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany("PublishingPlans")
+                        .HasForeignKey("MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Responsible")
+                        .WithMany()
+                        .HasForeignKey("ResponsibleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaContentVersion", "MediaContentVersion")
+                        .WithMany()
+                        .HasForeignKey("MediaContentVersionId", "MediaRequestId")
+                        .HasPrincipalKey("Id", "MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MediaContentVersion");
+
+                    b.Navigation("MediaRequest");
+
+                    b.Navigation("Responsible");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequest", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Operations.Announcement", null)
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaContentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Membership.Committee", "Committee")
+                        .WithMany()
+                        .HasForeignKey("CommitteeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.Committee", "SourceCommittee")
+                        .WithMany()
+                        .HasForeignKey("SourceCommitteeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Sponsorship.SponsorObligation", null)
+                        .WithMany()
+                        .HasForeignKey("SponsorObligationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Sponsorship.SponsorshipAgreement", null)
+                        .WithMany()
+                        .HasForeignKey("SponsorshipAgreementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Membership.AcademicTerm", "Term")
+                        .WithMany()
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaContentVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedVersionId", "Id")
+                        .HasPrincipalKey("Id", "MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", null)
+                        .WithMany()
+                        .HasForeignKey("CompetitionId", "SourceCommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", null)
+                        .WithMany()
+                        .HasForeignKey("CompetitionTeamId", "SourceCommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Events.ClubEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId", "SourceCommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Committee");
+
+                    b.Navigation("Event");
+
+                    b.Navigation("RequestedBy");
+
+                    b.Navigation("SourceCommittee");
+
+                    b.Navigation("Term");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequestAssignment", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany("Assignments")
+                        .HasForeignKey("MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MediaRequest");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaReview", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Media.MediaContentVersion", "MediaContentVersion")
+                        .WithMany("Reviews")
+                        .HasForeignKey("MediaContentVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MediaContentVersion");
+
+                    b.Navigation("Reviewer");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaStatusHistory", b =>
+                {
+                    b.HasOne("SAUYMT.Domain.Membership.MemberProfile", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany()
+                        .HasForeignKey("MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("MediaRequest");
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Membership.CommitteeMembership", b =>
@@ -2137,6 +3952,31 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", "Competition")
+                        .WithMany()
+                        .HasForeignKey("CompetitionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "CompetitionTeam")
+                        .WithMany()
+                        .HasForeignKey("CompetitionTeamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaAlbumItem", "MediaAlbumItem")
+                        .WithMany()
+                        .HasForeignKey("MediaAlbumItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaContentVersion", "MediaContentVersion")
+                        .WithMany()
+                        .HasForeignKey("MediaContentVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany()
+                        .HasForeignKey("MediaRequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SAUYMT.Domain.Sponsorship.SponsorObligation", "SponsorObligation")
                         .WithMany()
                         .HasForeignKey("SponsorObligationId")
@@ -2173,6 +4013,16 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Company");
+
+                    b.Navigation("Competition");
+
+                    b.Navigation("CompetitionTeam");
+
+                    b.Navigation("MediaAlbumItem");
+
+                    b.Navigation("MediaContentVersion");
+
+                    b.Navigation("MediaRequest");
 
                     b.Navigation("SponsorObligation");
 
@@ -2427,14 +4277,21 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "CompetitionTeam")
+                        .WithMany()
+                        .HasForeignKey("CompetitionTeamId", "SourceCommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SAUYMT.Domain.Events.ClubEvent", "Event")
                         .WithMany()
                         .HasForeignKey("EventId", "SourceCommitteeId", "TermId")
                         .HasPrincipalKey("Id", "CommitteeId", "TermId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Committee");
+
+                    b.Navigation("CompetitionTeam");
 
                     b.Navigation("Event");
                 });
@@ -2512,15 +4369,39 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SAUYMT.Domain.Competitions.Competition", "Competition")
+                        .WithMany()
+                        .HasForeignKey("CompetitionId", "CommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SAUYMT.Domain.Competitions.CompetitionTeam", "CompetitionTeam")
+                        .WithMany()
+                        .HasForeignKey("CompetitionTeamId", "CommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SAUYMT.Domain.Events.ClubEvent", "Event")
                         .WithMany()
                         .HasForeignKey("EventId", "CommitteeId", "TermId")
                         .HasPrincipalKey("Id", "CommitteeId", "TermId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("SAUYMT.Domain.Media.MediaRequest", "MediaRequest")
+                        .WithMany()
+                        .HasForeignKey("MediaRequestId", "CommitteeId", "TermId")
+                        .HasPrincipalKey("Id", "CommitteeId", "TermId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Committee");
 
+                    b.Navigation("Competition");
+
+                    b.Navigation("CompetitionTeam");
+
                     b.Navigation("Event");
+
+                    b.Navigation("MediaRequest");
 
                     b.Navigation("SponsorshipOpportunity");
 
@@ -2559,9 +4440,54 @@ namespace SAUYMT.Infrastructure.Persistence.Migrations
                     b.Navigation("WorkItem");
                 });
 
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.Competition", b =>
+                {
+                    b.Navigation("Evaluations");
+
+                    b.Navigation("Stages");
+
+                    b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeam", b =>
+                {
+                    b.Navigation("Checklist");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("Openings");
+
+                    b.Navigation("Registration")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Competitions.CompetitionTeamOpening", b =>
+                {
+                    b.Navigation("Applications");
+                });
+
             modelBuilder.Entity("SAUYMT.Domain.Events.ClubEvent", b =>
                 {
                     b.Navigation("Checklist");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaAlbum", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaContentVersion", b =>
+                {
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("SAUYMT.Domain.Media.MediaRequest", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("PublishingPlans");
+
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("SAUYMT.Domain.Sponsorship.Company", b =>

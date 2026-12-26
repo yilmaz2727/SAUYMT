@@ -47,7 +47,7 @@
                 <a class="nav-item" asp-controller="Sponsorship" asp-action="Deliveries"><i class="bi bi-box-seam"></i>Teslimatlar</a>
             }
             <a class="nav-item" asp-controller="Sponsorship" asp-action="Obligations"><i class="bi bi-check2-all"></i>Sponsor Yükümlülükleri</a>
-            @if (Access.IsBoard)
+            <div class="nav-label">YARIŞMA VE MEDYA</div><a class="nav-item" asp-controller="Competition" asp-action="Index"><i class="bi bi-trophy"></i>Yarışma Hazırlık</a><a class="nav-item" asp-controller="Competition" asp-action="Openings"><i class="bi bi-people"></i>Takım İlanları</a><a class="nav-item" asp-controller="Media" asp-action="Index"><i class="bi bi-palette"></i>Medya Çalışma Alanı</a><a class="nav-item" asp-controller="Media" asp-action="Board"><i class="bi bi-kanban"></i>Medya Kanban</a>@if (Access.IsBoard)
             {
                 <div class="nav-label">YÖNETİM</div>
                 <a class="nav-item @(controller == "Terms" ? "active" : "")" asp-controller="Terms" asp-action="Index"><i class="bi bi-archive"></i>Akademik Dönemler</a>

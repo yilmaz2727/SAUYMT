@@ -1,0 +1,8 @@
+﻿@model MediaDashboard
+@{ViewData["Title"]="Medya ve Tasarım";}
+<div class="page-heading"><div><span class="eyebrow">MEDYA VE TASARIM</span><h1>Genel Bakış</h1><p>Tasarım, versiyon onayı ve gerçek paylaşım ayrı izlenir.</p></div></div>
+<partial name="_Nav"/><partial name="_Filter"/>
+<div class="row g-3 mb-4">@foreach(var metric in new[]{("Yeni talepler",Model.New),("Atanmamış",Model.Unassigned),("Tasarlanıyor",Model.Designing),("İnceleme bekliyor",Model.PendingReview),("Revizyon gerekli",Model.Revision),("Onaylanan",Model.Approved),("Yaklaşan paylaşımlar",Model.Upcoming),("Geciken teslimler",Model.Overdue),("Sponsor yükümlülükleri",Model.SponsorObligations)}){<div class="col-md-4"><div class="panel p-4"><span>@metric.Item1</span><h2>@metric.Item2</h2></div></div>}</div>
+<section class="panel p-4"><h2>İş yükü</h2>@if(Model.Workload.Count==0){<p class="text-muted">Atanmış açık talep yok.</p>}@foreach(var load in Model.Workload){<p>@load.Name <strong>@load.Count</strong></p>}</section>
+<section class="panel p-4 mt-4"><h2>Son talepler</h2>@foreach(var x in Model.Recent){<div class="document-row"><a asp-action="Details" asp-route-id="@x.Id">@x.Title</a><span>@x.Stage.Label()</span></div>}@if(Model.Recent.Count==0){<p>Henüz talep bulunmuyor.</p>}</section>
+

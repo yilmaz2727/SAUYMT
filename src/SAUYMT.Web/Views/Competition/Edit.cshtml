@@ -1,0 +1,94 @@
+@model CompetitionInput
+@{ViewData["Title"]="Yarışma araştırması";}
+<div class="page-heading"><h1>Yarışma araştırması</h1></div><partial name="_Nav"/><section class="panel"><form method="post"><div asp-validation-summary="All" class="text-danger"></div>
+<input type="hidden" asp-for="Id"/>
+<input type="hidden" asp-for="Version"/>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><label class="form-label" for="CommitteeId">Komite</label>
+<select class="form-select" asp-for="CommitteeId" asp-items="ViewBag.Committees"></select>
+<span asp-validation-for="CommitteeId" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="TermId">Akademik dönem</label>
+<select class="form-select" asp-for="TermId" asp-items="ViewBag.Terms"></select>
+<span asp-validation-for="TermId" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="CategoryId">Kategori</label>
+<select class="form-select" asp-for="CategoryId" asp-items="ViewBag.Categories"></select>
+<span asp-validation-for="CategoryId" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Title">Yarışma adı</label>
+<input class="form-control" asp-for="Title" type="text" />
+<span asp-validation-for="Title" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Organizer">Organizatör kurum</label>
+<input class="form-control" asp-for="Organizer" type="text" />
+<span asp-validation-for="Organizer" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Description">Açıklama</label>
+<textarea class="form-control" asp-for="Description" rows="3"></textarea>
+<span asp-validation-for="Description" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="OfficialUrl">Resmî web sitesi</label>
+<input class="form-control" asp-for="OfficialUrl" type="url" />
+<span asp-validation-for="OfficialUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ApplicationUrl">Başvuru bağlantısı</label>
+<input class="form-control" asp-for="ApplicationUrl" type="url" />
+<span asp-validation-for="ApplicationUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="SpecificationUrl">Şartname bağlantısı</label>
+<input class="form-control" asp-for="SpecificationUrl" type="url" />
+<span asp-validation-for="SpecificationUrl" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ApplicationOpensAt">Başvuru açılışı (açıklanmadıysa boş bırakın)</label>
+<input class="form-control" asp-for="ApplicationOpensAt" type="datetime-local" />
+<span asp-validation-for="ApplicationOpensAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ApplicationDeadline">Son başvuru</label>
+<input class="form-control" asp-for="ApplicationDeadline" type="datetime-local" />
+<span asp-validation-for="ApplicationDeadline" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="StartsAt">Yarışma başlangıcı</label>
+<input class="form-control" asp-for="StartsAt" type="datetime-local" />
+<span asp-validation-for="StartsAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="EndsAt">Yarışma bitişi</label>
+<input class="form-control" asp-for="EndsAt" type="datetime-local" />
+<span asp-validation-for="EndsAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResultAt">Sonuç açıklanma tarihi</label>
+<input class="form-control" asp-for="ResultAt" type="datetime-local" />
+<span asp-validation-for="ResultAt" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Country">Ülke</label>
+<input class="form-control" asp-for="Country" type="text" />
+<span asp-validation-for="Country" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="City">Şehir</label>
+<input class="form-control" asp-for="City" type="text" />
+<span asp-validation-for="City" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Mode">Katılım biçimi</label>
+<select class="form-select" asp-for="Mode" asp-items="Html.GetEnumSelectList<CompetitionMode>()"></select>
+<span asp-validation-for="Mode" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="MinimumTeamSize">En az üye</label>
+<input class="form-control" asp-for="MinimumTeamSize" type="number" step="any"/>
+<span asp-validation-for="MinimumTeamSize" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="MaximumTeamSize">En fazla üye</label>
+<input class="form-control" asp-for="MaximumTeamSize" type="number" step="any"/>
+<span asp-validation-for="MaximumTeamSize" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="AllowMultipleTeamsPerMember">Aynı yarışmada çoklu takım üyeliğine izin ver</label>
+<input class="form-check-input" asp-for="AllowMultipleTeamsPerMember" type="checkbox" />
+<span asp-validation-for="AllowMultipleTeamsPerMember" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="ParticipationConditions">Katılım koşulları</label>
+<textarea class="form-control" asp-for="ParticipationConditions" rows="3"></textarea>
+<span asp-validation-for="ParticipationConditions" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ApplicationFee">Katılım ücreti</label>
+<input class="form-control" asp-for="ApplicationFee" type="number" step="any"/>
+<span asp-validation-for="ApplicationFee" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="Currency">Para birimi</label>
+<select class="form-select" asp-for="Currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+<span asp-validation-for="Currency" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="Rewards">Ödüller</label>
+<textarea class="form-control" asp-for="Rewards" rows="3"></textarea>
+<span asp-validation-for="Rewards" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="RequiredSkills">Gerekli yetkinlikler</label>
+<textarea class="form-control" asp-for="RequiredSkills" rows="3"></textarea>
+<span asp-validation-for="RequiredSkills" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="SuggestedTechnologies">Önerilen teknolojiler</label>
+<textarea class="form-control" asp-for="SuggestedTechnologies" rows="3"></textarea>
+<span asp-validation-for="SuggestedTechnologies" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="ResearchOwnerId">Araştırma sorumlusu</label>
+<select class="form-select" asp-for="ResearchOwnerId" asp-items="ViewBag.Members"></select>
+<span asp-validation-for="ResearchOwnerId" class="text-danger"></span></div>
+<div class="col-12 col-lg-12"><label class="form-label" for="ResearchNotes">Araştırma notları</label>
+<textarea class="form-control" asp-for="ResearchNotes" rows="3"></textarea>
+<span asp-validation-for="ResearchNotes" class="text-danger"></span></div>
+<div class="col-12 col-lg-6"><label class="form-label" for="LastVerifiedAt">Bilginin son kontrol tarihi</label>
+<input class="form-control" asp-for="LastVerifiedAt" type="datetime-local" />
+<span asp-validation-for="LastVerifiedAt" class="text-danger"></span></div>
+</div><p class="text-muted mt-3">Tüm tarih ve saatler İstanbul saatidir. Bu ekran resmî sisteme otomatik başvuru yapmaz.</p><button class="btn btn-primary mt-3">Kaydet</button></form></section>

@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using SAUYMT.Application.Abstractions;
 using SAUYMT.Application.Common;
 using SAUYMT.Application.Operations;
+using SAUYMT.Application.Integration;
+using SAUYMT.Application.Competitions;
 using SAUYMT.Domain.Common;
 using SAUYMT.Domain.Events;
 using SAUYMT.Domain.Operations;
@@ -18,7 +20,7 @@ public interface IEventSponsorshipSync
     Task PushChangesAsync(CancellationToken ct);
 }
 
-public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock,INotificationPush push) : IEventSponsorshipSync
+public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess access,SponsorshipAccess permissions,TimeProvider clock,INotificationPush push,IPhase3SourceAccess? sourceAccess=null) : IEventSponsorshipSync
 {
     private readonly HashSet<Guid> recipients=[];
     public Task PushChangesAsync(CancellationToken ct)=>PushAsync(ct);
@@ -100,6 +102,27 @@ public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess 
         item.Status=ExpectedChecklist(requests);item.CompletedAt=item.Status==ChecklistStatus.Completed?item.CompletedAt??clock.GetUtcNow():null;
         parent.UpdatedAt=clock.GetUtcNow();if(parent.Status==EventStatus.Ready&&item.Status==ChecklistStatus.Pending)parent.Status=EventStatus.Preparing;
     }
+    private async Task SyncRequestSourceAsync(SponsorshipRequest request,CancellationToken ct)
+    {
+        if(request.EventId is {} eventId)await SyncEventAsync(eventId,ct);
+        else if(request.CompetitionTeamId is {} teamId)
+            (await ((ICompetitionDbContext)db).CompetitionTeams.SingleAsync(x=>x.Id==teamId,ct)).UpdatedAt=clock.GetUtcNow();
+    }
+    private async Task<Phase3SourceScope> RequireRequestSourceAsync(Guid? eventId,Guid? teamId,bool manage,CancellationToken ct)
+    {
+        if(new[]{eventId,teamId}.Count(x=>x.HasValue)!=1)throw new BusinessRuleException("Tek bir etkinlik veya yarışma takımı kaynağı seçin.");
+        if(eventId is {} id)
+        {
+            var parent=await db.Events.SingleAsync(x=>x.Id==id,ct);
+            await access.RequireAsync(parent.CommitteeId,parent.TermId,manage,ct);
+            if(manage&&(parent.IsArchived||parent.Status is EventStatus.Cancelled or EventStatus.Completed))throw new BusinessRuleException("Kapalı etkinlikte sponsorluk ihtiyacı düzenlenemez.");
+            return new(parent.CommitteeId,parent.TermId,parent.Title);
+        }
+        if(sourceAccess==null)throw new AccessDeniedException();
+        var scope=await sourceAccess.RequireAsync(new(CompetitionTeamId:teamId),manage,ct);
+        if(manage)(await ((ICompetitionDbContext)db).CompetitionTeams.SingleAsync(x=>x.Id==teamId,ct)).UpdatedAt=clock.GetUtcNow();
+        return scope;
+    }
     private async Task SyncRequestsAsync(Guid agreementId,CancellationToken ct)
     {
         var requestIds=await db.SponsorshipAgreementAllocations.Where(x=>x.Item.AgreementId==agreementId).Select(x=>x.RequestItem.RequestId).Distinct().ToListAsync(ct);
@@ -109,9 +132,11 @@ public sealed partial class SponsorshipOperations(IClubDbContext db,IClubAccess 
             var sums=await db.SponsorshipAgreementAllocations.Where(x=>x.RequestItem.RequestId==id&&x.Item.Agreement.Status!=AgreementStatus.PendingApproval&&x.Item.Agreement.Status!=AgreementStatus.Cancelled).GroupBy(x=>x.RequestItemId).Select(g=>new{Id=g.Key,Value=g.Sum(x=>x.Value)}).ToListAsync(ct);
             var full=request.Items.All(i=>sums.Any(s=>s.Id==i.Id&&s.Value>=i.Target));
             request.Status=full?RequestStatus.Fulfilled:sums.Any(x=>x.Value>0)?RequestStatus.Partial:RequestStatus.Negotiating;
-            await SyncEventAsync(request.EventId,ct);
-            var responsible=await db.Events.Where(x=>x.Id==request.EventId).Select(x=>x.ResponsibleId).SingleAsync(ct);
-            await NotifyAsync([responsible],"Sponsorluk talebi güncellendi: "+request.Title,"/Events/Details/"+request.EventId,$"request-result:{id}:{request.Version}:{agreementId}",ct);
+            await SyncRequestSourceAsync(request,ct);
+            var responsible=request.EventId is {} eventId
+                ? await db.Events.Where(x=>x.Id==eventId).Select(x=>x.ResponsibleId).SingleAsync(ct)
+                : await ((ICompetitionDbContext)db).CompetitionTeams.Where(x=>x.Id==request.CompetitionTeamId).Select(x=>x.CaptainId).SingleAsync(ct);
+            await NotifyAsync([responsible],"Sponsorluk talebi güncellendi: "+request.Title,"/Sponsorship/Request/"+request.Id,$"request-result:{id}:{request.Version}:{agreementId}",ct);
         }
     }
 }

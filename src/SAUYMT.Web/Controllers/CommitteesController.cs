@@ -36,7 +36,7 @@ public sealed class CommitteesController(ClubDbContext db, IClubAccess access) :
     {
         if (!id.HasValue) return View(new CommitteeInput());
         var x = await db.Committees.SingleOrDefaultAsync(x => x.Id == id, ct); if (x is null) return NotFound();
-        return View(new CommitteeInput { Id = x.Id, Version = x.Version, Name = x.Name, Description = x.Description, Color = x.Color, IsActive = x.IsActive, IsSponsorship = x.IsSponsorship });
+        return View(new CommitteeInput { Id = x.Id, Version = x.Version, Name = x.Name, Description = x.Description, Color = x.Color, IsActive = x.IsActive, IsSponsorship = x.IsSponsorship, IsCompetition=x.IsCompetition, IsMedia=x.IsMedia });
     }
     [HttpPost, Authorize(Policy = "Board")] public async Task<IActionResult> Edit(CommitteeInput input, CancellationToken ct)
     {
@@ -45,6 +45,9 @@ public sealed class CommitteesController(ClubDbContext db, IClubAccess access) :
         if (input.Id == Guid.Empty) db.Committees.Add(entity); else ClubOperations.MatchVersion(entity, input.Version);
         if(input.IsSponsorship&&await db.Committees.AnyAsync(x=>x.IsSponsorship&&x.Id!=entity.Id,ct))throw new BusinessRuleException("Önce mevcut sponsorluk biriminin işaretini kaldırın. Tek bir yönlendirme komitesi seçilebilir.");
         entity.IsSponsorship=input.IsSponsorship;
+        if(input.IsCompetition&&await db.Committees.AnyAsync(x=>x.IsCompetition&&x.Id!=entity.Id,ct))throw new BusinessRuleException("Önce mevcut yarışma biriminin işaretini kaldırın.");
+        if(input.IsMedia&&await db.Committees.AnyAsync(x=>x.IsMedia&&x.Id!=entity.Id,ct))throw new BusinessRuleException("Önce mevcut medya biriminin işaretini kaldırın.");
+        entity.IsCompetition=input.IsCompetition; entity.IsMedia=input.IsMedia;
         entity.Name = input.Name.Trim(); entity.Description = input.Description?.Trim() ?? ""; entity.Color = input.Color; entity.IsActive = input.IsActive;
         await db.SaveChangesAsync(ct); TempData["Success"] = "Komite kaydedildi."; return RedirectToAction(nameof(Index));
     }
