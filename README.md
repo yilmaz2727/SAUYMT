@@ -2,7 +2,7 @@
 
 Licensed under the [MIT License](LICENSE). Third-party components retain their own licenses and notices; see [third-party notices](docs/third-party-notices.md).
 
-Phases 1 and 2 of a Turkish-language club workspace built with .NET 10 MVC, PostgreSQL, EF Core, Identity, Razor, Bootstrap 5, FullCalendar and SignalR. This is a modular monolith. Sponsorship management and its event/task workflows are implemented; competition, full media management, SKS, finance and meetings remain roadmap modules.
+Phases 1–3 of a Turkish-language club workspace built with .NET 10 MVC, PostgreSQL, EF Core, Identity, Razor, Bootstrap 5, FullCalendar and SignalR. This modular monolith includes core operations, sponsorship, competition preparation and media management. SKS, finance and meetings remain roadmap modules.
 
 ## Included
 
@@ -38,6 +38,16 @@ dotnet run --project src/SAUYMT.Web -- --seed-sponsorship
 This explicit sample command uses the configured sponsorship committee or creates/selects the initial development committee. It provisions clearly labelled fictional source/sponsorship/media accounts, companies, contacts and research conversations. Accounts require a first-login password change. In the verified workspace, subsequent fictional account passwords are stored only in ignored `.local/phase2-passwords.json`; the initial seed password is in ignored `.local/devsettings.json`. No sample credentials are committed or used in Production.
 
 Reminder settings: `Reminders__IntervalMinutes` (default 5), `SponsorshipReminders__Enabled` (default true) and `SponsorshipReminders__LookAheadHours` (default 24). Sponsor obligations use the common task reminder rather than producing duplicate alerts.
+
+## Competition and media workspaces
+
+Configure the explicit competition and media routing options in committee management, then assign leadership and members for the academic term. Start at **/Competition** and **/Media**. Competition research, evaluation, teams, recruitment, applications, stage results and preparation checklists use real persisted data. Team membership is independent of committee membership. Team tasks reuse the common task workspace; sponsorship requests retain a genuine team source.
+
+Media requests retain a typed event/team/competition/sponsor/general source. Assign designers, reserve a version, attach private files, submit and review that exact version, and record platform publishing plans. A new version invalidates final approval. Publishing is manual on the external platform; actual date and URL are recorded here. Event checklist synchronization distinguishes approved posters/certificates from actual announcements. Sponsor media requests reuse the existing obligation task. Private event albums support photos and bounded video uploads.
+
+See [competition](docs/modules/competition.md), [media](docs/modules/media.md), and [Phase 3 report](docs/phase-3-report.md). Apply the additive migration explicitly; normal startup does not migrate. No routing committee is inferred from its name.
+
+Reminder settings for these modules: `Phase3Reminders__Enabled` (default true), `Phase3Reminders__LookAheadHours` (default 24) and `FileUploads__VideoMaxMegabytes` (default 64, bounded 1–100).
 
 ## Structure
 

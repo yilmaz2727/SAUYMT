@@ -18,6 +18,14 @@ Sponsorship is a feature folder in Domain/Application and is mapped by Sponsorsh
 
 Event operations invoke IEventSponsorshipSync inside the same SaveChanges boundary. Needs/approval changes use explicit transactions when multiple saves are required to recalculate coverage from persisted allocations. Request, agreement/item and event concurrency tokens serialize competing changes. Unique operation keys reject repeated request/task/receipt side effects; concurrent request replay resolves to the original record after rollback. SignalR invalidation follows commit; persisted notifications remain the durable source.
 
-Sponsor obligations create ordinary WorkItems after checking source leadership and destination active membership. Their state is derived from the linked task rather than stored twice. Typed sponsor origins and operation keys extend tasks, and non-assigned destination peers cannot browse those task details/documents. No media module was introduced.
+Sponsor obligations create ordinary WorkItems after checking source leadership and destination active membership. Their state is derived from the linked task rather than stored twice. Typed sponsor origins and operation keys extend tasks, and non-assigned destination peers cannot browse those task details/documents.
 
 Subsequent modules will own their entities and expose explicit application operations. They must follow the same source/destination checks, typed relationships and idempotency pattern. See module-workflows.md.
+
+## Competition and media
+
+Competition and media feature folders expose ICompetitionDbContext and IMediaDbContext, both implemented by the same ClubDbContext. The Domain remains framework independent. CompetitionAccess and MediaAccess enforce active profiles and actual resource scope. Team recruitment creates genuine team membership without modifying committee membership. Parent competition/team concurrency tokens serialize capacity checks and multi-team restrictions.
+
+Phase3SourceAccess resolves exactly one typed source and derives committee/term from that source. Phase3WorkAccess extends common tasks to competition/team/media sources. Phase3DocumentAccess authorizes actual research/team/request/version/album parents before delegating existing sponsorship parents. Version uploads touch both version and request tokens, preventing a concurrent submit/review from silently accepting later files. Files stay private; only album video parents accept MP4/WebM with configurable bounded size and MIME/header checks.
+
+Module operations call Phase3WorkflowHooks inside their transaction after the first save. Hooks update semantic event checklist items, touch event/media/obligation parents, and reopen completed linked work when approval is invalidated. Task completion revalidates exact final approval, required publication and evidence. These are synchronous application consequences, not an event bus. Phase3CalendarFeed and Phase3ReminderProcessor reuse existing HTTP, persistent notification and SignalR infrastructure; common task deadlines are not duplicated as media deadlines.
